@@ -289,6 +289,10 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
 #m-vente .v-actions{position:sticky;bottom:calc(-17px - var(--sab,0px));z-index:5;background:var(--card);margin:6px -17px calc(-17px - var(--sab,0px));padding:10px 17px calc(10px + var(--sab,0px));border-top:1px solid var(--br);}
 #m-vente .v-actions .btn{flex:1;justify-content:center;}
 @keyframes pauseBlink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes cmdWaPulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,.5)}45%{transform:scale(1.035);box-shadow:0 0 0 9px rgba(37,211,102,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+.cmd-wa-pulse{animation:cmdWaPulse 1s ease-out 3;}
+@keyframes wtAlerte{0%{transform:translateX(0);box-shadow:0 0 0 0 rgba(239,68,68,.55)}15%{transform:translateX(-3px)}30%{transform:translateX(3px)}45%{transform:translateX(-2px);box-shadow:0 0 14px 4px rgba(239,68,68,.55)}60%{transform:translateX(2px)}75%{transform:translateX(-1px)}100%{transform:translateX(0);box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.wt-alerte{animation:wtAlerte 1.1s ease-in-out infinite;}
 #m-vente .modal{scroll-padding-bottom:80px;}
 #arts-container>div>button{z-index:3;}
 @media(min-width:900px){
@@ -591,7 +595,11 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
       <button class="btn bo bfull" id="bc-m-del" style="justify-content:center;margin-top:8px;color:var(--r);display:none" onclick="bcSupprimer()">🗑 Supprimer ce bon</button>
     </div>
   </div>
+</div><!-- fin #pg-bons -->
 
+  <!-- Fenêtres de niveau supérieur (hors #pg-bons) : choix entrée/sortie et prêt financier.
+       Placées ici pour s'ouvrir correctement depuis N'IMPORTE QUELLE page (y compris Gestion → Prêt financier),
+       et non plus piégées dans la page Bons de caisse (où elles restaient invisibles ailleurs). -->
   <!-- CHOIX TYPE D'ENTRÉE : normale / prêt financier -->
   <div class="ovl" id="m-entree-choix">
     <div class="modal">
@@ -644,6 +652,7 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
         <div class="fg"><label data-i18n="pret_dateRemb">Date de remboursement</label><input type="date" id="pret-dateRemb"></div>
       </div>
       <div class="fg"><label data-i18n="pret_note">Note</label><input type="text" id="pret-note" placeholder="Facultatif"></div>
+      <div class="fg" id="pret-wallet-wrap" style="display:none"><label data-i18n="pret_recu_sur">💰 Argent reçu sur quel compte ?</label><select id="pret-wallet" style="width:100%;border:1.5px solid var(--br);border-radius:8px;padding:10px;background:var(--card);color:var(--tx)"></select></div>
       <button class="btn bfull" style="justify-content:center;color:#fff;background:#334155" onclick="pretSave()"><span data-i18n="pret_valider">✅ Enregistrer le prêt</span></button>
     </div>
   </div>
@@ -652,12 +661,13 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
   <div class="ovl" id="m-pret-remb">
     <div class="modal">
       <div class="mhandle"></div>
-      <div class="mhdr"><div class="mtitle" data-i18n="pret_remb_titre">💸 Rembourser le prêt</div><button class="mclose" onclick="closeM('m-pret-remb')">✕</button></div>
+      <div class="mhdr"><div class="mtitle" id="pret-remb-titre" data-i18n="pret_remb_titre">💸 Rembourser le prêt</div><button class="mclose" onclick="closeM('m-pret-remb')">✕</button></div>
       <div class="info-box" id="pret-remb-info" style="margin-bottom:11px;font-size:13px"></div>
-      <div class="fg"><label data-i18n="pret_remb_montant">Montant du remboursement *</label><input type="number" id="pret-remb-montant" step="0.01" min="0" placeholder="0.00" inputmode="decimal" style="font-size:20px;font-weight:700"></div>
-      <button class="btn bo bsm" style="margin-bottom:11px" onclick="pretRembTotal()"><span data-i18n="pret_remb_tout">Rembourser la totalité</span></button>
-      <div class="fg"><label data-i18n="pret_remb_date">Date du remboursement</label><input type="date" id="pret-remb-date"></div>
-      <button class="btn bg bfull" style="justify-content:center;color:#fff" onclick="pretRembSave()"><span data-i18n="pret_remb_valider">✅ Valider le remboursement</span></button>
+      <div class="fg"><label id="pret-remb-montant-lbl" data-i18n="pret_remb_montant">Montant du remboursement *</label><input type="number" id="pret-remb-montant" step="0.01" min="0" placeholder="0.00" inputmode="decimal" style="font-size:20px;font-weight:700"></div>
+      <button class="btn bo bsm" style="margin-bottom:11px" onclick="pretRembTotal()"><span id="pret-remb-tout-txt" data-i18n="pret_remb_tout">Solder la totalité</span></button>
+      <div class="fg" id="pret-remb-wallet-wrap" style="display:none"><label data-i18n="pret_remb_depuis">💰 Payé depuis quel compte ?</label><select id="pret-remb-wallet" style="width:100%;border:1.5px solid var(--br);border-radius:8px;padding:10px;background:var(--card);color:var(--tx)"></select></div>
+      <div class="fg"><label id="pret-remb-date-lbl" data-i18n="pret_remb_date">Date</label><input type="date" id="pret-remb-date"></div>
+      <button class="btn bg bfull" id="pret-remb-btn" style="justify-content:center;color:#fff" onclick="pretRembSave()"><span id="pret-remb-btn-txt" data-i18n="pret_remb_valider">✅ Valider le remboursement</span></button>
     </div>
   </div>
 
@@ -681,7 +691,6 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
       <div id="pret-hist-content"></div>
     </div>
   </div>
-</div>
 
 <div class="page" id="pg-gestion">
   <div id="mm-summary-card" style="display:none;margin-bottom:11px"></div>
@@ -1089,6 +1098,7 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
     <div class="mhandle"></div>
     <div class="mhdr"><div class="mtitle">📋 Inventaire Physique</div><button class="mclose" onclick="closeM('m-inv-physique')">✕</button></div>
     <div class="info-box" style="margin-bottom:11px">💡 Saisissez le stock réellement présent pour chaque article. Les écarts seront calculés automatiquement.</div>
+    <div id="inv-physique-note"></div>
     <div class="tbl-wrap" style="max-height:420px;overflow-y:auto">
       <table>
         <thead><tr><th>Article</th><th>Stock théorique</th><th>Stock physique</th><th>Écart</th><th>Valeur écart</th></tr></thead>
@@ -1100,6 +1110,22 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
       <button class="btn bg" onclick="validatePhysicalInventory()">✅ Valider l'inventaire</button>
       <button class="btn bo" onclick="closeM('m-inv-physique')">Annuler</button>
     </div>
+  </div>
+</div>
+
+<!-- DÉTAIL D'UN INVENTAIRE PHYSIQUE PASSÉ -->
+<div class="ovl" id="m-inv-detail">
+  <div class="modal" style="max-width:680px">
+    <div class="mhandle"></div>
+    <div class="mhdr"><div class="mtitle" id="inv-detail-titre">📋 Détail de l'inventaire</div><button class="mclose" onclick="closeM('m-inv-detail')">✕</button></div>
+    <div id="inv-detail-resume" class="kgrid" style="margin-bottom:11px"></div>
+    <div class="tbl-wrap" style="max-height:420px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Article</th><th>Théorique</th><th>Physique</th><th>Écart</th><th>Valeur écart</th></tr></thead>
+        <tbody id="inv-detail-tbody"></tbody>
+      </table>
+    </div>
+    <div class="brow" style="margin-top:11px"><button class="btn bo" onclick="closeM('m-inv-detail')">Fermer</button></div>
   </div>
 </div>
 
@@ -1893,6 +1919,46 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
   </div>
 </div>
 
+<!-- MODAL TRANSFERT D'ARGENT INTER-BOUTIQUE -->
+<div class="ovl" id="m-wt-inter">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mhdr"><div class="mtitle">🔁 Transfert d'argent inter-boutique</div><button class="mclose" onclick="closeM('m-wt-inter')">✕</button></div>
+    <div style="font-size:12px;color:var(--mu);margin-bottom:11px;line-height:1.5">L'argent quitte votre portefeuille et reste en attente (point mort) jusqu'à ce que la boutique qui reçoit accepte avec son mot de passe. Non validé au bout de 24 h, il revient tout seul.</div>
+    <div class="fg"><label>Boutique destinataire *</label>
+      <select id="wti-dest" style="width:100%;border:1.5px solid var(--br);border-radius:8px;padding:10px;background:var(--card);color:var(--tx)"></select>
+    </div>
+    <div class="fg"><label>Depuis mon portefeuille *</label>
+      <select id="wti-source" onchange="wtiMajSolde()" style="width:100%;border:1.5px solid var(--br);border-radius:8px;padding:10px;background:var(--card);color:var(--tx)"></select>
+    </div>
+    <div id="wti-source-solde" style="font-size:12px;color:var(--mu);margin-bottom:11px"></div>
+    <div class="fg"><label>Montant *</label><input type="number" id="wti-montant" step="0.01" placeholder="0.00" inputmode="decimal"></div>
+    <div class="fg"><label>Motif (optionnel)</label><input type="text" id="wti-motif" placeholder="Ex: Réassort caisse, appui trésorerie…"></div>
+    <div class="fg"><label>🔒 Votre mot de passe (gérant ou accès autorisé) *</label><input type="password" id="wti-pwd" autocomplete="off" placeholder="Confirmez avec votre mot de passe"></div>
+    <div id="wti-error" style="display:none;color:var(--r);font-size:12px;margin-bottom:9px"></div>
+    <div class="brow">
+      <button class="btn bp" onclick="walletTransfertEnvoyer()">✅ Envoyer (en attente de validation)</button>
+      <button class="btn bo" onclick="closeM('m-wt-inter')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMATION PAR MOT DE PASSE (réception / validation d'un transfert) -->
+<div class="ovl" id="m-wt-valider">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mhdr"><div class="mtitle">✅ Accepter le transfert</div><button class="mclose" onclick="closeM('m-wt-valider')">✕</button></div>
+    <input type="hidden" id="wtv-id">
+    <div id="wtv-info" style="background:var(--bg);border-radius:9px;padding:12px;margin-bottom:12px;font-size:13px"></div>
+    <div class="fg"><label>🔒 Mot de passe de cette boutique (gérant ou accès autorisé) *</label><input type="password" id="wtv-pwd" autocomplete="off" placeholder="Confirmez pour recevoir les fonds"></div>
+    <div id="wtv-error" style="display:none;color:var(--r);font-size:12px;margin-bottom:9px"></div>
+    <div class="brow">
+      <button class="btn bp" onclick="walletTransfertValiderConfirm()">✅ Accepter et créditer ma caisse</button>
+      <button class="btn bo" onclick="closeM('m-wt-valider')">Annuler</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL MANQUANT DE CAISSE -->
 <div class="ovl" id="m-manquant-caisse">
   <div class="modal" style="max-width:400px">
@@ -2413,6 +2479,11 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
     <div class="fg">
       <label>Motif (optionnel)</label>
       <input type="text" id="reappro-motif" placeholder="Ex: Livraison fournisseur, retour marchandise...">
+    </div>
+    <div id="reappro-cump-box" style="background:rgba(16,185,129,.08);border:1.5px solid rgba(16,185,129,.32);border-radius:12px;padding:14px;margin-bottom:13px">
+      <div style="font-size:12px;color:var(--mu);font-weight:700;margin-bottom:4px">⚖️ Coût moyen pondéré du stock</div>
+      <div id="reappro-cump-val" style="font-size:27px;font-weight:800;color:var(--g);line-height:1.15">—</div>
+      <div id="reappro-cump-detail" style="font-size:12px;color:var(--mu);margin-top:5px;line-height:1.5"></div>
     </div>
     <div class="brow">
       <button class="btn bp" onclick="confirmReappro()">✅ Valider le réapprovisionnement</button>
@@ -2989,19 +3060,46 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font
         <button type="button" class="btn bg" style="flex:1;justify-content:center" onclick="setRembStatut('oui')">✅ A remboursé (tout)</button>
         <button type="button" class="btn" style="flex:1;justify-content:center;background:var(--o);color:#fff" onclick="setRembStatut('partiel')">🔶 Partiel</button>
       </div>
+      <div style="height:1px;background:var(--br);margin:14px 0 10px;opacity:.6"></div>
+      <button type="button" class="btn bfull" style="justify-content:center;background:transparent;color:var(--p);border:1.5px dashed var(--p);border-radius:12px;font-weight:700;padding:12px" onclick="setRembStatut('don')">🎁 Offrir en don (partiel / total)</button>
     </div>
-    <div class="fg"><label>Montant payé ($)</label><input type="number" id="rp-montant" step="0.01" oninput="updateRecouvReste()"></div>
+    <div class="fg" id="rp-montant-fg"><label>Montant payé ($)</label><input type="number" id="rp-montant" step="0.01" oninput="updateRecouvReste()"></div>
+    <div id="rp-don-panel" style="display:none;background:rgba(139,92,246,.07);border:1.5px solid rgba(139,92,246,.3);border-radius:12px;padding:13px;margin-bottom:12px">
+      <div style="font-weight:800;color:var(--p);margin-bottom:4px">🎁 Offrir en don</div>
+      <div style="font-size:12px;color:var(--mu);margin-bottom:11px">Le client ne remboursera pas cette partie : la créance est <b>abandonnée</b>. Aucun argent n'entre, le montant est <b>retiré du bénéfice</b>, et le stock ne bouge pas (l'article était déjà sorti à la vente).</div>
+      <div style="display:flex;gap:8px;margin-bottom:11px">
+        <button type="button" id="rp-don-total-btn" class="btn bp" style="flex:1;justify-content:center" onclick="setDonType('total')">🎁 Tout offrir</button>
+        <button type="button" id="rp-don-partiel-btn" class="btn bo" style="flex:1;justify-content:center" onclick="setDonType('partiel')">✂️ Offrir une partie</button>
+      </div>
+      <!-- TOUT OFFRIR : montant = toute la créance -->
+      <div id="rp-don-total-box" style="background:var(--card);border:1px solid var(--br);border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:12px;color:var(--mu)">💜 Montant offert en don</div>
+        <div id="rp-don-montant" style="font-size:26px;font-weight:800;color:var(--p);line-height:1.2">0.00</div>
+      </div>
+      <!-- OFFRIR UNE PARTIE : on saisit le montant du don, puis on décide du sort du reste -->
+      <div id="rp-don-partiel-box" style="display:none">
+        <div class="fg" style="margin-bottom:9px"><label>🎁 Montant offert en don ($)</label><input type="number" id="rp-don-input" step="0.01" min="0" value="0" inputmode="decimal" oninput="updateDonMontant()"></div>
+        <div id="rp-don-reste-box" style="display:none;background:var(--card);border:1px solid var(--br);border-radius:10px;padding:11px">
+          <div style="font-size:13px;margin-bottom:8px">Reste à régler : <b id="rp-don-reste-txt" style="color:var(--tx)">0.00</b></div>
+          <label style="font-size:12px;color:var(--mu)">Que devient ce reste ?</label>
+          <select id="rp-don-reste-statut" style="width:100%;background:var(--card);border:1.5px solid var(--br);border-radius:8px;padding:9px 11px;color:var(--tx);font-family:inherit;font-size:13px;margin-top:4px">
+            <option value="recouvrement">🕐 Reste en recouvrement (le client doit encore)</option>
+            <option value="paye">✅ A déjà été payé par le client</option>
+          </select>
+        </div>
+      </div>
+    </div>
     <div class="fg"><label>Date paiement</label><input type="date" id="rp-date"></div>
     <div id="rp-reste-wrap" style="display:none;background:var(--bg);border-radius:9px;padding:11px;margin-bottom:11px">
       <div style="font-size:13px;font-weight:700;margin-bottom:8px">⚠️ Que faire du reste non payé (<span id="rp-reste-val">0</span> <span id="rp-reste-dev"></span>) ?</div>
       <select id="rp-motif-reste" style="width:100%;background:var(--card);border:1.5px solid var(--br);border-radius:8px;padding:9px 11px;color:var(--tx);font-family:inherit;font-size:13px">
         <option value="recouvrement">🕐 Garder en recouvrement (le client doit encore)</option>
-        <option value="cadeau">🎁 Offrir en cadeau</option>
+        <option value="cadeau">🎁 Offrir en don</option>
         <option value="endommage">💔 Marchandise endommagée</option>
         <option value="vole">🚨 Marchandise volée</option>
         <option value="perdu">❓ Marchandise perdue</option>
       </select>
-      <div style="font-size:11px;color:var(--mu);margin-top:6px">💡 Si "cadeau / endommagé / volé / perdu" est choisi, le stock ne change pas : l'article est déjà sorti du stock lors de la vente.</div>
+      <div style="font-size:11px;color:var(--mu);margin-top:6px">💡 Si "don / endommagé / volé / perdu" est choisi, le stock ne change pas (l'article est déjà sorti lors de la vente) et le montant abandonné est retiré du bénéfice.</div>
     </div>
     <div class="brow">
       <button class="btn bp" onclick="saveRecouv()">✅ Enregistrer</button>
@@ -3199,6 +3297,7 @@ if(!Array.isArray(DB.fournisseurs))DB.fournisseurs=[];
 if(!Array.isArray(DB.commandes))DB.commandes=[];
 if(!Array.isArray(DB.vendeurs))DB.vendeurs=[];
 if(!Array.isArray(DB.transferts))DB.transferts=[];
+if(!Array.isArray(DB.walletTransferts))DB.walletTransferts=[];
 if(!Array.isArray(DB.wallets))DB.wallets=[];
 if(!Array.isArray(DB.transactions))DB.transactions=[];
 if(!DB.mobileMoney)DB.mobileMoney={active:false};
@@ -3994,7 +4093,25 @@ Promotion => Promotion
 Évaluations => Evaluations
 Gestion des Congés => Leave Management
 Répartition des ventes par produit => Sales breakdown by product
-Offrir en cadeau => Give as a gift
+Offrir en don => Give as a gift
+🎁 Offrir en don (partiel / total) => 🎁 Give as a gift (partial / full)
+Le client ne remboursera pas cette partie : la créance est => The customer will not repay this part: the receivable is
+Aucun argent n'entre, le montant est => No money comes in, the amount is
+et le stock ne bouge pas (l'article était déjà sorti à la vente). => and stock does not change (the item already left at the sale).
+🎁 Tout offrir => 🎁 Give it all
+✂️ Offrir une partie => ✂️ Give part
+🎁 Montant offert en don ($) => 🎁 Amount given as a gift ($)
+Reste à régler : => Remaining to settle:
+Que devient ce reste ? => What happens to this balance?
+🕐 Reste en recouvrement (le client doit encore) => 🕐 Stays in collection (the customer still owes)
+✅ A déjà été payé par le client => ✅ Already paid by the customer
+💜 Montant offert en don => 💜 Amount given as a gift
+🎁 Montant offert en don ($) => 🎁 Amount given as a gift ($)
+Reste à régler : => Remaining to pay:
+Que devient ce reste ? => What happens to this remainder?
+🕐 Reste en recouvrement (le client doit encore) => 🕐 Stays in collection (customer still owes)
+✅ A déjà été payé par le client => ✅ Already paid by the customer
+Le reste sera offert en don. Laissez 0 pour tout offrir, ou indiquez ce que le client a déjà payé. => The balance will be given as a gift. Leave 0 to give it all, or enter what the customer has already paid.
 Rémunération => Pay
 Apparence => Appearance
 Classement => Ranking
@@ -4023,7 +4140,7 @@ Les boutiques enregistrées comme succursales apparaissent automatiquement. Vous
 Les frais (douane, transport, agent) sont des frais => Costs (customs, transport, agent) are costs
 Recommandations => Recommendations
 Saisissez le stock réellement présent pour chaque article. Les écarts seront calculés automatiquement. => Enter the stock actually present for each item. Variances will be calculated automatically.
-Si "cadeau / endommagé / volé / perdu" est choisi, le stock ne change pas : l'article est déjà sorti du stock lors de la vente. => If "gift / damaged / stolen / lost" is chosen, stock does not change: the item already left stock at the time of the sale.
+Si "don / endommagé / volé / perdu" est choisi, le stock ne change pas (l'article est déjà sorti lors de la vente) et le montant abandonné est retiré du bénéfice. => If "gift / damaged / stolen / lost" is chosen, stock does not change (the item already left at the time of the sale) and the forgiven amount is deducted from profit.
 Sélectionnez le(s) article(s) retourné(s) par le client. L'argent sort de la caisse et le produit revient en stock. => Select the item(s) returned by the customer. The money leaves the till and the product returns to stock.
 Remboursement Fournisseur => Supplier Refund
 Mode de paiement => Payment method
@@ -4083,6 +4200,20 @@ Photo => Photo
 Les deux => Both
 Transfert / Changement de poste => Transfer / Change of position
 Transfert entre portefeuilles => Transfer between wallets
+🔁 Transfert d'argent inter-boutique => 🔁 Inter-shop money transfer
+Transfert d'argent inter-boutique => Inter-shop money transfer
+🔁 Validation wallet-transfert => 🔁 Wallet-transfer validation
+📥 Validation de transfert en attente => 📥 Transfer validation pending
+⚠️ Transfert non validé => ⚠️ Transfer not validated
+📤 Transfert envoyé — en attente => 📤 Transfer sent — pending
+✅ Accepter le transfert => ✅ Accept the transfer
+✅ Accepter et créditer ma caisse => ✅ Accept and credit my cash
+✅ Envoyer (en attente de validation) => ✅ Send (pending validation)
+Boutique destinataire => Destination shop
+Depuis mon portefeuille => From my wallet
+en point mort (hors caisses) jusqu'à validation => held aside (outside both tills) until validation
+retour auto à 24 h => auto-return at 24 h
+↩️ Annuler l'envoi => ↩️ Cancel the sending
 Clôturer le cycle actuel => Close the current cycle
 Clôturer le cycle et en démarrer un nouveau => Close the cycle and start a new one
 Gestion des cycles — => Cycle management —
@@ -5228,6 +5359,12 @@ Coût de production : => Production cost:
 Coût de production unitaire => Unit production cost
 Coût moyen du stock : => Average stock cost:
 Coût moyen du stock après : => Average stock cost after:
+⚖️ Coût moyen pondéré du stock => ⚖️ Weighted average stock cost
+Coût actuel du stock. Saisissez une quantité pour voir le coût moyen pondéré après réapprovisionnement. => Current stock cost. Enter a quantity to see the weighted average cost after restocking.
+Corrigez les prix pour calculer le nouveau coût moyen. => Correct the prices to compute the new average cost.
+Inchangé — même prix d'achat => Unchanged — same purchase price
+Avant : => Before:
+calcul : => calculation:
 Coût total => Total cost
 Coût unitaire => Unit cost
 Coût unitaire de production ($) (auto) => Unit production cost ($) (auto)
@@ -5831,7 +5968,7 @@ vous sera demandée une seule fois. => will be asked only once.
 ⭐ Dernière copie => ⭐ Latest copy
 ⭐ Top 5 clients les plus fidèles => ⭐ Top 5 most loyal customers
 🌍 Mes boutiques en ligne => 🌍 My shops online
-🎁 Offert en cadeau => 🎁 Given as a gift
+🎁 Offert en don => 🎁 Given as a gift
 🎲 Générer un mot de passe temporaire => 🎲 Generate a temporary password
 🏪 Boutiques autorisées => 🏪 Allowed shops
 🏭 Produit fabriqué : détailler le coût de production => 🏭 Manufactured product: detail the production cost
@@ -6089,6 +6226,9 @@ Créer mon compte => Create my account
 Vérifier à nouveau => Check again
 Vérifier maintenant => Check now
 Contacter le support (WhatsApp) => Contact support (WhatsApp)
+Commander votre accès via WhatsApp => Order your access via WhatsApp
+🟢 Numéro du bouton « Commander via WhatsApp » (facultatif) => 🟢 Number for the « Order via WhatsApp » button (optional)
+Numéro propre au bouton vert de l'écran de connexion. Laissé vide : utilise le numéro WhatsApp principal ci-dessus. => Number specific to the green button on the login screen. Left empty: uses the main WhatsApp number above.
 Commander votre accès => Order your access
 Activer => Activate
 Support client => Customer support
@@ -6163,6 +6303,22 @@ sur chaque période => for each period
 Aucun achat sur cette période => No purchase in this period
 Ce trimestre => This quarter
 Ce semestre => This half-year
+🏦 Hors caisse => 🏦 Off-cash
+🎁 Don => 🎁 Gift
+🏦 Remboursement hors caisse => 🏦 Off-cash repayment
+🎁 Reçu en don => 🎁 Received as gift
+Reçu en don => Received as gift
+Dons reçus => Gifts received
+Montant reçu en don * => Amount received as gift *
+Montant remboursé (hors caisse) * => Amount repaid (off-cash) *
+Tout mettre en don => Put all as gift
+Solder la totalité => Settle the full amount
+✅ Enregistrer le don => ✅ Save the gift
+✅ Valider (hors caisse) => ✅ Confirm (off-cash)
+💰 Argent reçu sur quel compte ? => 💰 Money received on which account?
+💰 Payé depuis quel compte ? => 💰 Paid from which account?
+💵 Espèces => 💵 Cash
+💵 Caisse => 💵 Cash
 Portefeuille TVA => VAT wallet
 Reverser la TVA => Remit the VAT
 Provisionnée => Set aside
@@ -6177,6 +6333,15 @@ hors TVA => excl. VAT
 Charges payées => Paid expenses
 Charges définies (récurrentes) => Defined expenses (recurring)
 Aucune charge payée sur cette période. => No expense paid in this period.
+service(s) exclu(s) du comptage => service(s) excluded from the count
+un service n'a pas de stock matériel => a service has no physical stock
+Ses ventes et son bénéfice restent comptés dans les autres onglets. => Its sales and profit remain counted in the other tabs.
+Aucune marchandise stockable à compter => No stockable goods to count
+Date du don => Gift date
+Date de l'opération => Operation date
+Aucun article enregistré => No item recorded
+Paiement de commission => Commission payment
+Restitution de commission => Commission refund
 achat(s) => purchase(s)
 client(s) différent(s) => different client(s)`;
 let EN_EXACT=null,EN_LOW=null,EN_RE=null,EN_REPL=null;const EN_CACHE=new Map();
@@ -6431,6 +6596,10 @@ document.addEventListener('input',function(e){
 var _fmtDateCache={};
 function _fmtDate(k,o){const L=LOCALE(),c=k+'|'+L;return _fmtDateCache[c]||(_fmtDateCache[c]=new Intl.DateTimeFormat(L,o));}
 function fD(s){try{const d=new Date(s+'T12:00:00');if(isNaN(d.getTime()))return s;return _fmtDate('d',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d);}catch{return s;}}
+// Heure d'un enregistrement : champ « heure » (HH:MM) sinon extraite de « datetime » (ISO). Vide si aucune.
+function heureDe(o){try{if(!o)return '';if(o.heure&&/^\d{1,2}:\d{2}/.test(o.heure))return String(o.heure).substr(0,5);var dt=o.datetime||o.ts||o.createdAt;if(dt){var d=new Date(dt);if(!isNaN(d.getTime()))return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}}catch(e){}return '';}
+// Date + heure pour les historiques : « jj/mm/aaaa • HH:MM » (ou juste la date si l'heure est inconnue, ex. anciens enregistrements).
+function fDH(o){var h=heureDe(o);return fD(o&&o.date)+(h?' • '+h:'');}
 function fDT(s){try{const d=new Date(s);if(isNaN(d.getTime()))return s;return _fmtDate('dt',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d);}catch{return s;}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,4);}
 function getMon(d){const dt=new Date(d+'T12:00:00');const day=dt.getDay();dt.setDate(dt.getDate()-day+(day===0?-6:1));return localISO(dt);}
@@ -7323,7 +7492,7 @@ function renderBoutiquesModal(){
       ${b.id===DB.curB?'<span style="color:var(--b);font-size:18px">✓</span>':''}
     </div>`).join('');
 }
-function switchB(id){DB.curB=id;save();setTimeout(function(){try{trMajBadge();const n=trARecevoir().length;if(n)toast('📥 '+n+' transfert(s) à confirmer — Gestion → Stocks → 🔄 Transfert → 📋 Suivi des transferts');}catch(e){}},900);resetEtatInterface();renderSB();renderAll();try{renderCycleInfo();}catch(e){}
+function switchB(id){DB.curB=id;save();try{walletTransfertCheckExpiration();}catch(e){}setTimeout(function(){try{trMajBadge();const n=trARecevoir().length;if(n)toast('📥 '+n+' transfert(s) à confirmer — Gestion → Stocks → 🔄 Transfert → 📋 Suivi des transferts');}catch(e){}try{const w=wtARecevoir().length;if(w)toast('💰 '+w+' transfert(s) d\'argent à valider — Gestion → Wallet');}catch(e){}},900);resetEtatInterface();renderSB();renderAll();try{renderCycleInfo();}catch(e){}
   // Après un changement de boutique : revenir au tableau de bord de la boutique choisie (au lieu de rester sur le même écran)
   try{goP('dash',document.querySelectorAll('.bni')[0]);}catch(e){rafraichirPageActive();}
   toast('Boutique : '+shop().name);}
@@ -9041,8 +9210,9 @@ function reparerRecouvrements(){let ch=false;DB.ventes.forEach(function(v){
   if(v.type==='recouvrement'||v.statut==='annule')return;
   const r=Number(v.reste)||0;
   if(v.statut==='paye'&&r>0.005){v.reste=0;ch=true;}                       // vente soldée mais ancien reste jamais diminué
-  else if(v.statut==='partiel'&&v.recouvHistory&&v.recouvHistory.length){  // recouvrement partiel : reste = total - encaissé
-    const t=Math.max(0,Math.round(((Number(v.total)||0)-(Number(v.avance)||0))*100)/100);
+  else if(v.statut==='partiel'&&v.recouvHistory&&v.recouvHistory.length){  // recouvrement partiel : reste = total - encaissé - don abandonné
+    const radie=(v.radie&&Number(v.radie.montant))||0; // part offerte en don / perte : ne reste plus due
+    const t=Math.max(0,Math.round(((Number(v.total)||0)-(Number(v.avance)||0)-radie)*100)/100);
     if(Math.abs(t-r)>0.005){v.reste=t;ch=true;}
   }
   if(v.statut==='partiel'&&(Number(v.reste)||0)<=0.005){v.reste=0;v.statut='paye';v.recouvStatut='paye';ch=true;}
@@ -9093,9 +9263,25 @@ function renderRecouv(){
 var RLIM=100,RQ='',_filtreRT=null;
 function filtrerRecouv(q){RQ=String(q||'').trim();RLIM=100;clearTimeout(_filtreRT);_filtreRT=setTimeout(renderRecouv,200);}
 function switchRT(tab,el){recouvTab=tab;RLIM=100;document.querySelectorAll('#pg-recouv .tabs .tab').forEach(t=>t.className='tab');el.className='tab act';renderRecouv();}
+var rpMode='',rpDonType='total';
 function setRembStatut(statut){
   const v=DB.ventes.find(function(x){return x.id===document.getElementById('rp-vid').value;});
   if(!v)return;
+  rpMode=statut;
+  var mfg=document.getElementById('rp-montant-fg'),donP=document.getElementById('rp-don-panel'),resteW=document.getElementById('rp-reste-wrap');
+  if(statut==='don'){
+    // INTERFACE DON dédiée (contenu distinct de « A remboursé (tout) » et « Partiel ») :
+    // on masque les champs classiques et on montre le panneau don (choix Tout/Partiel + montant offert).
+    if(mfg)mfg.style.display='none';
+    if(resteW)resteW.style.display='none';
+    if(donP)donP.style.display='block';
+    setDonType('total');
+    toast('🎁 « Tout offrir », ou « Offrir une partie » puis choisir le sort du reste.');
+    return;
+  }
+  // Modes classiques : champs génériques visibles, panneau don caché.
+  if(mfg)mfg.style.display='';
+  if(donP)donP.style.display='none';
   if(statut==='oui'){
     document.getElementById('rp-montant').value=fmt(v.reste);
     updateRecouvReste();
@@ -9104,6 +9290,35 @@ function setRembStatut(statut){
     document.getElementById('rp-montant').value='0';
     updateRecouvReste();
     toast('🔶 Indiquez le montant réellement payé');
+  }
+}
+function setDonType(t){
+  rpDonType=t;
+  var tbox=document.getElementById('rp-don-total-box'),pbox=document.getElementById('rp-don-partiel-box');
+  var tb=document.getElementById('rp-don-total-btn'),pb=document.getElementById('rp-don-partiel-btn');
+  if(t==='partiel'){
+    if(tbox)tbox.style.display='none';if(pbox)pbox.style.display='';
+    var pe=document.getElementById('rp-don-input');if(pe)pe.value='0';
+    if(tb)tb.className='btn bo';if(pb)pb.className='btn bp';
+  } else {
+    if(tbox)tbox.style.display='';if(pbox)pbox.style.display='none';
+    if(tb)tb.className='btn bp';if(pb)pb.className='btn bo';
+  }
+  updateDonMontant();
+}
+function updateDonMontant(){
+  const v=DB.ventes.find(function(x){return x.id===document.getElementById('rp-vid').value;});
+  if(!v)return;
+  var reste=Math.round((Number(v.reste)||0)*100)/100,dev=shop().devise;
+  if(rpDonType==='total'){
+    // Tout offrir : le don = toute la créance
+    var el=document.getElementById('rp-don-montant');if(el)el.textContent=fmt(reste)+' '+dev;
+  } else {
+    // Offrir une partie : le don = montant saisi ; on demande le sort du reste
+    var don=Math.max(0,Math.min(parseFloat((document.getElementById('rp-don-input')||{}).value)||0,reste));
+    var rem=Math.max(0,Math.round((reste-don)*100)/100);
+    var rt=document.getElementById('rp-don-reste-txt');if(rt)rt.textContent=fmt(rem)+' '+dev;
+    var rb=document.getElementById('rp-don-reste-box');if(rb)rb.style.display=(don>0&&rem>0)?'':'none';
   }
 }
 function updateRecouvReste(){
@@ -9127,19 +9342,25 @@ function openRecouv(vid){
   document.getElementById('rp-date').value=tod();
   document.getElementById('rp-info').innerHTML=`<div class="info">👤 ${v.cnom} ${v.cnum?'• 📱'+v.cnum:''}<br>Reste: <strong>${fmt(v.reste)} ${shop().devise}</strong></div>`;
   document.getElementById('rp-reste-wrap').style.display='none';
+  // Réinitialise l'affichage : vue classique (champ montant visible, panneau don caché)
+  rpMode='';rpDonType='total';
+  var mfg=document.getElementById('rp-montant-fg');if(mfg)mfg.style.display='';
+  var donP=document.getElementById('rp-don-panel');if(donP)donP.style.display='none';
   openM('m-recouv-pay');
 }
 function saveRecouv(){
   const vid=document.getElementById('rp-vid').value;
-  const montant=parseFloat(document.getElementById('rp-montant').value)||0;
-  const date=document.getElementById('rp-date').value;
-  const motifReste=document.getElementById('rp-motif-reste').value;
   const v=DB.ventes.find(x=>x.id===vid);if(!v)return;
+  const date=document.getElementById('rp-date').value;
+  // MODE DON : interface dédiée → logique séparée (offre totale, ou partielle avec choix du sort du reste).
+  if(rpMode==='don'){saveRecouvDon(v,date);return;}
+  const montant=parseFloat(document.getElementById('rp-montant').value)||0;
+  const motifReste=document.getElementById('rp-motif-reste').value;
   if(montant<0){toast('❌ Montant invalide','❌');return;}
   const paid=Math.round(Math.min(montant,v.reste)*100)/100;
   const resteApres=Math.max(0,Math.round((v.reste-paid)*100)/100);
   if(!v.recouvHistory)v.recouvHistory=[];
-  v.recouvHistory.push({date,montant:paid,motif:resteApres>0?motifReste:'paye'});
+  v.recouvHistory.push({date,heure:heureMvt(),montant:paid,motif:resteApres>0?motifReste:'paye'});
   v.avance+=paid;
   v.reste=resteApres; // le reste dû diminue réellement (sinon la créance reste affichée au tableau de bord)
   // Gérer le reste selon le motif choisi
@@ -9147,7 +9368,7 @@ function saveRecouv(){
   if(resteApres>0&&motifReste!=='recouvrement'){
     // On considère le reste comme "réglé" d'une autre manière (cadeau/perte/etc.)
     v.reste=0;v.statut='paye';v.recouvStatut='paye';
-    const labels={cadeau:'🎁 Offert en cadeau',endommage:'💔 Marchandise endommagée',vole:'🚨 Marchandise volée',perdu:'❓ Marchandise perdue'};
+    const labels={cadeau:'🎁 Offert en don',endommage:'💔 Marchandise endommagée',vole:'🚨 Marchandise volée',perdu:'❓ Marchandise perdue'};
     motifLabel=labels[motifReste]||motifReste;
     // Le stock n'est PAS modifié ici : les articles sont déjà sortis du stock lors de la vente. On garde la trace de la perte.
     v.radie={montant:resteApres,motif:motifLabel,date:date};
@@ -9182,6 +9403,54 @@ function saveRecouv(){
     reopenVenteAfterClose=false;
     showFacture(recouvEntry);
   }
+}
+// Don dans le recouvrement : offre TOTALE (toute la créance), ou PARTIELLE (on saisit le don, puis on décide du sort du reste : recouvrement ou déjà payé).
+function saveRecouvDon(v,date){
+  const dev=shop().devise;
+  const reste0=Math.round((Number(v.reste)||0)*100)/100;
+  let don=reste0, rem=0, remStatut='';
+  if(rpDonType==='partiel'){
+    don=Math.round(Math.max(0,Math.min(parseFloat((document.getElementById('rp-don-input')||{}).value)||0,reste0))*100)/100;
+    rem=Math.round((reste0-don)*100)/100;
+    remStatut=(document.getElementById('rp-don-reste-statut')||{}).value||'recouvrement';
+  }
+  if(don<=0){toast('❌ Indiquez le montant offert en don','❌');return;}
+  if(!v.recouvHistory)v.recouvHistory=[];
+  // Le don : créance abandonnée (retirée du bénéfice), aucun argent n'entre, stock inchangé.
+  v.radie={montant:don,motif:'🎁 Offert en don',date:date};
+  v.recouvHistory.push({date,heure:heureMvt(),montant:0,motif:'cadeau',don:don});
+  let paidRem=0, recouvEntry=null;
+  if(rem>0 && remStatut==='paye'){
+    // Le reste a été réglé par le client : de l'argent entre réellement en caisse.
+    paidRem=rem;
+    v.avance=(Number(v.avance)||0)+rem;
+    v.recouvHistory.push({date,heure:heureMvt(),montant:rem,motif:'paye'});
+    v.reste=0;v.statut='paye';v.recouvStatut='paye';
+  } else if(rem>0){
+    // Le reste continue en recouvrement : le client doit encore cette partie.
+    v.reste=rem;v.statut='partiel';v.recouvStatut=v.recouvStatut||'en-cours';
+  } else {
+    v.reste=0;v.statut='paye';v.recouvStatut='paye';
+  }
+  if(paidRem>0){
+    recouvEntry={
+      id:uid(),boutique:DB.curB,entreprise:infosEntreprise(DB.curB),date,datetime:new Date().toISOString(),
+      cnom:v.cnom,cnum:v.cnum,caddr:v.caddr,
+      articles:[{produit:'Recouvrement — Reçu '+v.receipt,qte:1,pu:paidRem,total:paidRem}],
+      total:paidRem,avance:paidRem,reste:0,receipt:genRN(),type:'recouvrement',
+      refVenteId:v.id,refReceipt:v.receipt,motifReste:null,statut:'paye',recouvStatut:null
+    };
+    DB.ventes.push(recouvEntry);
+    enregistrerTransactionWallet(CASH_WALLET_ID,'credit',paidRem,'Recouvrement — Reçu '+v.receipt,recouvEntry.receipt,date);
+  }
+  commissionSynchroniser(v,'Recouvrement — Reçu '+v.receipt);
+  save();closeM('m-recouv-pay');renderVentes();renderRecouv();renderDash();renderStocks();
+  const fd=document.getElementById('f-date');if(fd&&fd.value===date)onDC();majCasiersRecouvrement();
+  var msg='🎁 Don de '+fmt(don)+' '+dev;
+  if(rpDonType==='total')msg='🎁 Créance offerte en don ('+fmt(don)+' '+dev+')';
+  else if(rem>0)msg+=(remStatut==='paye'?' + reste payé ('+fmt(rem)+' '+dev+')':' + reste gardé en recouvrement ('+fmt(rem)+' '+dev+')');
+  toast(msg);
+  if(paidRem>0){reopenVenteAfterClose=false;showFacture(recouvEntry);}
 }
 
 // ============================================================
@@ -9841,7 +10110,7 @@ function saveCommande(){
   const commandeId=uid();
   const totalAchat=calc.totalAchat,totalFrais=calc.totalFrais,totalCommande=calc.totalCommande;
   DB.commandes.push({
-    id:commandeId,boutique:DB.curB,fournisseurId:fourn.id,fournisseurNom:fourn.nom,date,
+    id:commandeId,boutique:DB.curB,fournisseurId:fourn.id,fournisseurNom:fourn.nom,date,heure:heureMvt(),datetime:new Date().toISOString(),
     produits:validRows.map(function(r){
       const part=totalAchat>0?(r.achatTotal/totalAchat):(1/validRows.length);
       const fraisRepartis=totalFrais*part;
@@ -10796,7 +11065,7 @@ function saveRembFourn(choix){
     c.avance=r2(c.avance+m);
     c.reste=r2(Math.max(0,c.reste-m));
     if(!Array.isArray(c.paiements))c.paiements=[];
-    c.paiements.push({id:uid(),date:date,montant:m,ref:num,parts:parts,refExterne:(document.getElementById('rf-ref').value||'').trim()});
+    c.paiements.push({id:uid(),date:date,heure:heureMvt(),montant:m,ref:num,parts:parts,refExterne:(document.getElementById('rf-ref').value||'').trim()});
     if(c.reste<=0){c.statutPaiement='paye';c.datePaiement='';}
     idEl.value='';document.getElementById('rf-montant').value=''; // un 2e clic ne peut rien ré-enregistrer
     save();
@@ -10990,20 +11259,20 @@ function showFournMouvements(fournId){
   // Construire la liste chronologique : chaque commande (dette créée) + chaque paiement (remboursement)
   var mouvements=[];
   cmds.forEach(function(c){
-    mouvements.push({date:c.date,type:'commande',label:'Nouvelle commande ('+c.produits.length+' produit(s))',montant:c.totalCommande,sens:'dette'});
+    mouvements.push({date:c.date,heure:heureDe(c),type:'commande',label:'Nouvelle commande ('+c.produits.length+' produit(s))',montant:c.totalCommande,sens:'dette'});
     if(c.avance>0&&(!c.paiements||!c.paiements.length)){
       // avance initiale versée à la commande, avant tout système de paiements tracés
-      mouvements.push({date:c.date,type:'avance-initiale',label:'Avance versée à la commande',montant:c.avance,sens:'paiement'});
+      mouvements.push({date:c.date,heure:heureDe(c),type:'avance-initiale',label:'Avance versée à la commande',montant:c.avance,sens:'paiement'});
     }
     (c.paiements||[]).forEach(function(p){
-      mouvements.push({date:p.date,type:'paiement',label:'Règlement'+(pfModeTxt(p)?' — '+pfModeTxt(p):''),montant:p.montant,sens:'paiement'});
+      mouvements.push({date:p.date,heure:heureDe(p),type:'paiement',label:'Règlement'+(pfModeTxt(p)?' — '+pfModeTxt(p):''),montant:p.montant,sens:'paiement'});
     });
     (c.paiementsAnnules||[]).forEach(function(p){
-      mouvements.push({date:p.date,type:'paiement',label:'Règlement'+(pfModeTxt(p)?' — '+pfModeTxt(p):'')+' (annulé)',montant:p.montant,sens:'paiement'});
-      mouvements.push({date:(p.annule&&p.annule.date)||p.date,type:'annulation',label:'↩️ Annulation du règlement',montant:p.montant,sens:'dette'});
+      mouvements.push({date:p.date,heure:heureDe(p),type:'paiement',label:'Règlement'+(pfModeTxt(p)?' — '+pfModeTxt(p):'')+' (annulé)',montant:p.montant,sens:'paiement'});
+      mouvements.push({date:(p.annule&&p.annule.date)||p.date,heure:heureDe(p.annule)||heureDe(p),type:'annulation',label:'↩️ Annulation du règlement',montant:p.montant,sens:'dette'});
     });
   });
-  mouvements.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});
+  mouvements.sort(function(a,b){return String(a.date+' '+(a.heure||'')).localeCompare(String(b.date+' '+(b.heure||'')));});
   var soldeProgressif=0;
   var rows='';
   mouvements.forEach(function(m){
@@ -11011,7 +11280,7 @@ function showFournMouvements(fournId){
     const icon=m.sens==='dette'?'📦':'💰';
     const couleur=m.sens==='dette'?'var(--r)':'var(--g)';
     rows+='<tr>';
-    rows+='<td>'+fD(m.date)+'</td>';
+    rows+='<td style="white-space:nowrap">'+fDH(m)+'</td>';
     rows+='<td>'+icon+' '+m.label+'</td>';
     rows+='<td style="color:'+couleur+';font-weight:700">'+(m.sens==='dette'?'+':'-')+fmt(m.montant)+'</td>';
     rows+='<td style="font-weight:700">'+fmt(soldeProgressif)+' '+s.devise+'</td>';
@@ -11097,6 +11366,9 @@ function enregistrerBon(d){
     renderDash();
   }
 
+  // Paiement imposé par l'appelant (ex. module Prêt financier qui gère lui-même le compte Espèces/Mobile Money) :
+  // on applique directement sans ouvrir la modale générique « Mode de paiement » (qui appartient au flux vente/bon de caisse).
+  if(d.paiementDirect){finalizeBon(d.paiementDirect);return;}
   const label=type==='sortie'?'Dépense à régler':'Entrée d\'argent';
   openPaiementGenerique(montant,label,finalizeBon);
 }
@@ -11477,14 +11749,24 @@ function bonsApresEnregistrement(){
 //    ∈ MOTIFS_NON_DEPENSE). Le capital (capDepense) ne le compte donc pas.
 //  • La réconciliation de caisse reste exacte car tout passe par le Wallet.
 // ============================================================
-var pretRembId='',pretProlongId='';
+var pretRembId='',pretProlongId='',pretRembMode='caisse';
 function pretsS(){if(!DB.prets)DB.prets=[];return DB.prets.filter(function(p){return p.boutique===DB.curB;});}
+// Mobile Money actif + au moins un portefeuille => on propose le choix du compte dans les modales prêt.
+function pretMMActif(){return !!(DB.mobileMoney&&DB.mobileMoney.active&&walletsS().length);}
+function pretWalletOptions(){var o='<option value="'+CASH_WALLET_ID+'">💵 Espèces</option>';walletsS().forEach(function(w){o+='<option value="'+w.id+'">'+(w.emoji||'📱')+' '+_ja(w.nom)+'</option>';});return o;}
+// Remboursements = argent réellement rendu (caisse + hors caisse). Le don est suivi à part (p.dons).
 function pretRembourse(p){return Math.round((p.remboursements||[]).reduce(function(a,r){return a+(Number(r.montant)||0);},0)*100)/100;}
-function pretRestant(p){return Math.round(((Number(p.montant)||0)-pretRembourse(p))*100)/100;}
+function pretRembCaisse(p){return Math.round((p.remboursements||[]).filter(function(r){return r.type!=='hors_caisse';}).reduce(function(a,r){return a+(Number(r.montant)||0);},0)*100)/100;}
+function pretRembHorsCaisse(p){return Math.round((p.remboursements||[]).filter(function(r){return r.type==='hors_caisse';}).reduce(function(a,r){return a+(Number(r.montant)||0);},0)*100)/100;}
+// Don reçu = partie du prêt que le prêteur transforme en cadeau : annule la dette, SANS mouvement d'argent et SANS gain enregistré.
+function pretDon(p){return Math.round(((p.dons||[]).reduce(function(a,r){return a+(Number(r.montant)||0);},0))*100)/100;}
+// Restant dû = montant emprunté − (remboursé + reçu en don).
+function pretRestant(p){return Math.round(((Number(p.montant)||0)-pretRembourse(p)-pretDon(p))*100)/100;}
 function pretEcheance(p){var pr=p.prolongations||[];return pr.length?pr[pr.length-1].nouvelleDate:(p.dateRemb||'');}
 function pretStatut(p){if(pretRestant(p)<=0.004)return 'solde';var e=pretEcheance(p);if(e&&e<tod())return 'retard';return 'actif';}
 function pretTotalRecu(){return Math.round(pretsS().reduce(function(a,p){return a+(Number(p.montant)||0);},0)*100)/100;}
 function pretTotalRembourse(){return Math.round(pretsS().reduce(function(a,p){return a+pretRembourse(p);},0)*100)/100;}
+function pretTotalDon(){return Math.round(pretsS().reduce(function(a,p){return a+pretDon(p);},0)*100)/100;}
 function pretRestantGlobal(){return Math.round(pretsS().filter(function(p){return pretStatut(p)!=='solde';}).reduce(function(a,p){return a+pretRestant(p);},0)*100)/100;}
 function pretNbActifs(){return pretsS().filter(function(p){return pretStatut(p)!=='solde';}).length;}
 function pretNbRetard(){return pretsS().filter(function(p){return pretStatut(p)==='retard';}).length;}
@@ -11520,6 +11802,9 @@ function pretNouveau(){
   ['pret-montant','pret-motif','pret-preteur','pret-qte','pret-pu','pret-total','pret-dateRemb','pret-note','pret-justif'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
   var ban=document.getElementById('pret-ecart');if(ban)ban.style.display='none';
   var jw=document.getElementById('pret-justif-wrap');if(jw)jw.style.display='none';
+  // Choix du compte où l'argent est reçu (seulement si Mobile Money actif ; sinon Espèces d'office)
+  var ww=document.getElementById('pret-wallet-wrap'),ws=document.getElementById('pret-wallet');
+  if(ww&&ws){if(pretMMActif()){ws.innerHTML=pretWalletOptions();ww.style.display='';}else{ww.style.display='none';}}
   setTimeout(function(){var f=document.getElementById('pret-montant');if(f)f.focus();},250);
 }
 function pretSave(){
@@ -11547,12 +11832,15 @@ function pretSave(){
   var n=DB.prets.filter(function(p){return p.boutique===DB.curB;}).length+1;
   var pretId=uid();
   var num='PR-'+tod().replace(/-/g,'').substr(2)+'-'+String(n).padStart(3,'0');
+  // Compte de réception (Espèces par défaut, ou le portefeuille Mobile Money choisi) — évite la modale « Mode de paiement ».
+  var wsel=pretMMActif()?((document.getElementById('pret-wallet')||{}).value||CASH_WALLET_ID):CASH_WALLET_ID;
+  var pd=wsel===CASH_WALLET_ID?{type:'cash',cashAmount:montant,mmAmount:0,walletId:null}:{type:'mm',cashAmount:0,mmAmount:montant,walletId:wsel};
   enregistrerBon({
     type:'entree',date:date,benef:preteur,
     motif:'Prêt financier — '+motif,montant:montant,
-    extra:{categorie:'pret',pretId:pretId},
+    extra:{categorie:'pret',pretId:pretId},paiementDirect:pd,
     apres:function(bon){
-      DB.prets.push({id:pretId,boutique:DB.curB,num:num,date:date,montant:montant,motif:motif,qte:qte,pu:pu,total:total,preteur:preteur,note:note,justif:justif,dateRemb:dateRemb,prolongations:[],remboursements:[],statut:'actif',bonEntree:bon.num});
+      DB.prets.push({id:pretId,boutique:DB.curB,num:num,date:date,montant:montant,motif:motif,qte:qte,pu:pu,total:total,preteur:preteur,note:note,justif:justif,dateRemb:dateRemb,prolongations:[],remboursements:[],dons:[],statut:'actif',bonEntree:bon.num});
       save();
       try{closeM('m-pret');}catch(e){}
       try{if(gMode==='prets')renderPrets();}catch(e){}
@@ -11562,11 +11850,26 @@ function pretSave(){
     }
   });
 }
-function pretRembOuvrir(id){
+function pretRembOuvrir(id,mode){
   var p=pretsS().find(function(x){return x.id===id;});if(!p)return;
-  pretRembId=id;openM('m-pret-remb');
-  var reste=pretRestant(p);
-  document.getElementById('pret-remb-info').innerHTML='Prêteur : <b>'+_ja(p.preteur)+'</b><br>Restant dû : <b style="color:var(--r)">'+fmt(reste)+' '+shop().devise+'</b>';
+  mode=mode||'caisse';pretRembMode=mode;pretRembId=id;openM('m-pret-remb');
+  var reste=pretRestant(p),dv=shop().devise;
+  // Textes et comportement selon le mode
+  var cfg={
+    caisse:{titre:'💸 Rembourser le prêt',note:'',montlbl:'Montant du remboursement *',tout:'Rembourser la totalité',btn:'✅ Valider le remboursement',btncol:'var(--g)',wallet:true},
+    hors_caisse:{titre:'🏦 Remboursement hors caisse',note:'🌍 Remboursé avec de l\'argent <b>extérieur à la caisse</b> : la dette baisse, mais la caisse (Wallet) <b>n\'est pas touchée</b> et ce n\'est pas une dépense.',montlbl:'Montant remboursé (hors caisse) *',tout:'Solder la totalité',btn:'✅ Valider (hors caisse)',btncol:'var(--b)',wallet:false},
+    don:{titre:'🎁 Reçu en don',note:'🎁 Le prêteur transforme une partie (ou la totalité) du prêt en <b>don</b> : la dette est annulée d\'autant. <b>Aucun argent ne circule</b> et aucun gain n\'est enregistré.',montlbl:'Montant reçu en don *',tout:'Tout mettre en don',btn:'✅ Enregistrer le don',btncol:'var(--p)',wallet:false}
+  }[mode];
+  document.getElementById('pret-remb-titre').textContent=cfg.titre;
+  document.getElementById('pret-remb-montant-lbl').textContent=cfg.montlbl;
+  document.getElementById('pret-remb-tout-txt').textContent=cfg.tout;
+  document.getElementById('pret-remb-btn-txt').textContent=cfg.btn;
+  document.getElementById('pret-remb-btn').style.background=cfg.btncol;
+  document.getElementById('pret-remb-date-lbl').textContent=(mode==='don'?'Date du don':(mode==='hors_caisse'?'Date de l\'opération':'Date du remboursement'));
+  document.getElementById('pret-remb-info').innerHTML='Prêteur : <b>'+_ja(p.preteur)+'</b><br>Restant dû : <b style="color:var(--r)">'+fmt(reste)+' '+dv+'</b>'+(cfg.note?'<div style="margin-top:7px;font-size:12px;color:var(--mu)">'+cfg.note+'</div>':'');
+  // Sélecteur de compte : seulement en mode caisse ET si Mobile Money actif
+  var ww=document.getElementById('pret-remb-wallet-wrap'),ws=document.getElementById('pret-remb-wallet');
+  if(ww&&ws){if(cfg.wallet&&pretMMActif()){ws.innerHTML=pretWalletOptions();ww.style.display='';}else{ww.style.display='none';}}
   document.getElementById('pret-remb-montant').value='';
   document.getElementById('pret-remb-date').value=tod();
   setTimeout(function(){var f=document.getElementById('pret-remb-montant');if(f)f.focus();},250);
@@ -11574,18 +11877,46 @@ function pretRembOuvrir(id){
 function pretRembTotal(){var p=pretsS().find(function(x){return x.id===pretRembId;});if(p)document.getElementById('pret-remb-montant').value=pretRestant(p);}
 function pretRembSave(){
   var p=pretsS().find(function(x){return x.id===pretRembId;});if(!p)return;
+  var mode=pretRembMode||'caisse';
   var montant=parseFloat(document.getElementById('pret-remb-montant').value)||0;
   var date=document.getElementById('pret-remb-date').value||tod();
-  var reste=pretRestant(p);
-  if(montant<=0){toast('Indiquez le montant du remboursement','❌');return;}
-  if(montant>reste+0.004){toast('Le remboursement dépasse le restant dû ('+fmt(reste)+' '+shop().devise+')','❌');return;}
+  var reste=pretRestant(p),heure=new Date().toTimeString().substr(0,5);
+  if(montant<=0){toast(mode==='don'?'Indiquez le montant du don':'Indiquez le montant','❌');return;}
+  if(montant>reste+0.004){toast((mode==='don'?'Le don':'Le montant')+' dépasse le restant dû ('+fmt(reste)+' '+shop().devise+')','❌');return;}
+  // Finalisation commune aux opérations SANS mouvement d'argent (hors caisse / don) : aucun bon, aucune écriture Wallet.
+  function finaliser(msg){
+    if(pretRestant(p)<=0.004)p.statut='solde';
+    save();
+    try{closeM('m-pret-remb');}catch(e){}
+    try{if(gMode==='prets')renderPrets();}catch(e){}
+    try{renderDash();}catch(e){}
+    try{majBilanPretInfo();}catch(e){}
+    toast(msg);
+  }
+  if(mode==='don'){
+    // Reçu en don : annule la dette, aucun gain, aucun mouvement d'argent.
+    p.dons=p.dons||[];
+    p.dons.push({id:uid(),date:date,montant:montant,heure:heure});
+    finaliser('Don enregistré — dette réduite de '+fmt(montant)+' '+shop().devise);
+    return;
+  }
+  if(mode==='hors_caisse'){
+    // Remboursé avec de l'argent extérieur : la dette baisse, la caisse n'est pas touchée (pas de bon, pas de dépense).
+    p.remboursements=p.remboursements||[];
+    p.remboursements.push({id:uid(),date:date,montant:montant,heure:heure,type:'hors_caisse'});
+    finaliser('Remboursement hors caisse enregistré');
+    return;
+  }
+  // Mode caisse : débite réellement la trésorerie (Wallet), via le compte choisi — sans la modale générique.
+  var wsel=pretMMActif()?((document.getElementById('pret-remb-wallet')||{}).value||CASH_WALLET_ID):CASH_WALLET_ID;
+  var pd=wsel===CASH_WALLET_ID?{type:'cash',cashAmount:montant,mmAmount:0,walletId:null}:{type:'mm',cashAmount:0,mmAmount:montant,walletId:wsel};
   enregistrerBon({
     type:'sortie',date:date,benef:p.preteur||'Prêteur',
     motif:'Remboursement de prêt — '+(p.preteur||p.motif),montant:montant,
-    extra:{categorie:'remboursement_pret',pretId:p.id},
+    extra:{categorie:'remboursement_pret',pretId:p.id},paiementDirect:pd,
     apres:function(bon){
       p.remboursements=p.remboursements||[];
-      p.remboursements.push({id:uid(),date:date,montant:montant,heure:new Date().toTimeString().substr(0,5),bonNum:bon.num});
+      p.remboursements.push({id:uid(),date:date,montant:montant,heure:heure,type:'caisse',bonNum:bon.num});
       if(pretRestant(p)<=0.004)p.statut='solde';
       save();
       try{closeM('m-pret-remb');}catch(e){}
@@ -11624,15 +11955,22 @@ function pretHistorique(id){
   var dv=shop().devise,h='';
   h+='<div class="info-box" style="margin-bottom:11px"><div style="font-weight:700">'+_ja(p.num)+' — '+_ja(p.preteur)+'</div>';
   h+='<div style="font-size:12px;color:var(--mu);margin-top:3px">'+_ja(p.motif)+'</div>';
-  h+='<div style="margin-top:7px;font-size:13px">Montant : <b>'+fmt(p.montant)+' '+dv+'</b> · Remboursé : <b style="color:var(--g)">'+fmt(pretRembourse(p))+' '+dv+'</b> · Restant : <b style="color:var(--r)">'+fmt(pretRestant(p))+' '+dv+'</b></div>';
+  h+='<div style="margin-top:7px;font-size:13px">Montant : <b>'+fmt(p.montant)+' '+dv+'</b> · Remboursé : <b style="color:var(--g)">'+fmt(pretRembourse(p))+' '+dv+'</b>'+(pretDon(p)>0?' · Don : <b style="color:var(--p)">'+fmt(pretDon(p))+' '+dv+'</b>':'')+' · Restant : <b style="color:var(--r)">'+fmt(pretRestant(p))+' '+dv+'</b></div>';
   if(p.total>0)h+='<div style="font-size:12px;color:var(--mu);margin-top:3px">Détail : '+(p.qte||0)+' × '+fmt(p.pu||0)+' = '+fmt(p.total)+' '+dv+'</div>';
   if(p.total>0&&Math.abs((p.montant||0)-p.total)>0.004){var ec=Math.round(((p.montant||0)-p.total)*100)/100;h+='<div style="font-size:12px;color:var(--o);margin-top:3px">⚠️ Écart montant/total : '+(ec>0?'+':'')+fmt(ec)+' '+dv+(p.justif?' — <i>'+_ja(p.justif)+'</i>':'')+'</div>';}
   h+='</div>';
   h+='<div style="font-weight:700;margin-bottom:6px">💸 Remboursements</div>';
   if(!(p.remboursements||[]).length){h+='<div style="font-size:13px;color:var(--mu);margin-bottom:11px">Aucun remboursement</div>';}
-  else{h+='<div class="tbl-wrap" style="margin-bottom:11px"><table><thead><tr><th>Date</th><th>Heure</th><th style="text-align:right">Montant</th></tr></thead><tbody>';
-    p.remboursements.slice().sort(function(a,b){return (b.date+(b.heure||'')).localeCompare(a.date+(a.heure||''));}).forEach(function(r){h+='<tr><td>'+fD(r.date)+'</td><td>'+(r.heure||'—')+'</td><td style="text-align:right;font-weight:700">'+fmt(r.montant)+' '+dv+'</td></tr>';});
+  else{h+='<div class="tbl-wrap" style="margin-bottom:11px"><table><thead><tr><th>Date</th><th>Heure</th><th>Type</th><th style="text-align:right">Montant</th></tr></thead><tbody>';
+    p.remboursements.slice().sort(function(a,b){return (b.date+(b.heure||'')).localeCompare(a.date+(a.heure||''));}).forEach(function(r){var t=r.type==='hors_caisse'?'<span style="color:var(--b)">🏦 Hors caisse</span>':'<span style="color:var(--g)">💵 Caisse</span>';h+='<tr><td>'+fD(r.date)+'</td><td>'+(r.heure||'—')+'</td><td style="font-size:12px">'+t+'</td><td style="text-align:right;font-weight:700">'+fmt(r.montant)+' '+dv+'</td></tr>';});
     h+='</tbody></table></div>';}
+  // Dons reçus (prêt transformé en cadeau) — sans mouvement d'argent
+  if((p.dons||[]).length){
+    h+='<div style="font-weight:700;margin-bottom:6px">🎁 Dons reçus</div>';
+    h+='<div class="tbl-wrap" style="margin-bottom:11px"><table><thead><tr><th>Date</th><th>Heure</th><th style="text-align:right">Montant</th></tr></thead><tbody>';
+    p.dons.slice().sort(function(a,b){return (b.date+(b.heure||'')).localeCompare(a.date+(a.heure||''));}).forEach(function(r){h+='<tr><td>'+fD(r.date)+'</td><td>'+(r.heure||'—')+'</td><td style="text-align:right;font-weight:700;color:var(--p)">'+fmt(r.montant)+' '+dv+'</td></tr>';});
+    h+='</tbody></table></div>';
+  }
   h+='<div style="font-weight:700;margin-bottom:6px">📅 Prolongations d\'échéance</div>';
   if(!(p.prolongations||[]).length){h+='<div style="font-size:13px;color:var(--mu)">Échéance initiale : '+(p.dateRemb?fD(p.dateRemb):'non définie')+'</div>';}
   else{h+='<div style="font-size:12px;color:var(--mu);margin-bottom:5px">Échéance initiale : '+(p.dateRemb?fD(p.dateRemb):'non définie')+'</div>';
@@ -11669,7 +12007,7 @@ function majBilanPretInfo(){
 function renderPrets(){
   var el=document.getElementById('prets-content');if(!el)return;
   var dv=shop().devise,prets=pretsS();
-  var recu=pretTotalRecu(),remb=pretTotalRembourse(),reste=pretRestantGlobal();
+  var recu=pretTotalRecu(),remb=pretTotalRembourse(),reste=pretRestantGlobal(),don=pretTotalDon();
   var h='';
   h+='<div class="shdr"><div class="stitle">🏦 Prêt financier</div><button class="btn bp bsm" onclick="pretNouveau()">+ Nouveau prêt</button></div>';
   h+='<div class="kgrid" style="margin-bottom:12px">';
@@ -11677,6 +12015,7 @@ function renderPrets(){
   h+='<div class="kcard"><div class="kic" style="--c:var(--g)">✅</div><div class="klbl">Total remboursé</div><div class="kval" style="color:var(--g)">'+fmt(remb)+' '+dv+'</div></div>';
   h+='<div class="kcard"><div class="kic" style="--c:var(--r)">⏳</div><div class="klbl">Restant dû</div><div class="kval" style="color:var(--r)">'+fmt(reste)+' '+dv+'</div></div>';
   h+='<div class="kcard"><div class="kic" style="--c:var(--o)">📋</div><div class="klbl">Prêts en cours</div><div class="kval">'+pretNbActifs()+(pretNbRetard()>0?' <span style="font-size:12px;color:var(--r)">('+pretNbRetard()+' en retard)</span>':'')+'</div></div>';
+  if(don>0)h+='<div class="kcard"><div class="kic" style="--c:var(--p)">🎁</div><div class="klbl">Reçu en don</div><div class="kval" style="color:var(--p)">'+fmt(don)+' '+dv+'</div></div>';
   h+='</div>';
   if(!prets.length){h+='<div class="empty"><div class="ei">🏦</div><div class="et">Aucun prêt financier enregistré</div><div class="es">Les prêts reçus créditent le Wallet sans être comptés comme chiffre d\'affaires.</div></div>';el.innerHTML=h;return;}
   h+='<div class="tbl-wrap"><table><thead><tr><th>N°</th><th>Prêteur</th><th>Motif</th><th style="text-align:right">Montant</th><th style="text-align:right">Remboursé</th><th style="text-align:right">Restant</th><th>Échéance</th><th>Statut</th><th>Actions</th></tr></thead><tbody>';
@@ -11688,12 +12027,14 @@ function renderPrets(){
     h+='<td>'+_ja(p.preteur)+'</td>';
     h+='<td style="font-size:12px">'+_ja(p.motif)+'</td>';
     h+='<td style="text-align:right;font-weight:700;white-space:nowrap">'+fmt(p.montant)+' '+dv+'</td>';
-    h+='<td style="text-align:right;color:var(--g);white-space:nowrap">'+fmt(pretRembourse(p))+' '+dv+'</td>';
+    h+='<td style="text-align:right;color:var(--g);white-space:nowrap">'+fmt(pretRembourse(p))+' '+dv+(pretRembHorsCaisse(p)>0?'<br><span style="font-size:10px;color:var(--b)">dont '+fmt(pretRembHorsCaisse(p))+' hors caisse</span>':'')+(pretDon(p)>0?'<br><span style="font-size:10px;color:var(--p)">+ '+fmt(pretDon(p))+' en don</span>':'')+'</td>';
     h+='<td style="text-align:right;color:var(--r);font-weight:700;white-space:nowrap">'+fmt(pretRestant(p))+' '+dv+'</td>';
     h+='<td style="white-space:nowrap">'+(ech?fD(ech):'—')+(((p.prolongations||[]).length)?' <span style="font-size:10px;color:var(--o)">(prolongé)</span>':'')+'</td>';
     h+='<td>'+badge+'</td>';
     h+='<td style="white-space:nowrap">';
-    if(st!=='solde'){h+='<button class="btn bg bsm" style="padding:4px 8px;margin:1px" onclick="pretRembOuvrir(\''+p.id+'\')">💸 Rembourser</button>';
+    if(st!=='solde'){h+='<button class="btn bg bsm" style="padding:4px 8px;margin:1px" onclick="pretRembOuvrir(\''+p.id+'\',\'caisse\')">💸 Rembourser</button>';
+      h+='<button class="btn bsm" style="padding:4px 8px;margin:1px;background:var(--b);color:#fff" onclick="pretRembOuvrir(\''+p.id+'\',\'hors_caisse\')">🏦 Hors caisse</button>';
+      h+='<button class="btn bsm" style="padding:4px 8px;margin:1px;background:var(--p);color:#fff" onclick="pretRembOuvrir(\''+p.id+'\',\'don\')">🎁 Don</button>';
       h+='<button class="btn bo bsm" style="padding:4px 8px;margin:1px" onclick="pretProlongOuvrir(\''+p.id+'\')">📅 Prolonger</button>';}
     h+='<button class="btn bo bsm" style="padding:4px 8px;margin:1px" onclick="pretHistorique(\''+p.id+'\')">📜</button>';
     h+='<button class="btn bo bsm" style="padding:4px 8px;margin:1px;color:var(--r)" onclick="pretSupprimer(\''+p.id+'\')">🗑</button>';
@@ -12594,6 +12935,170 @@ function confirmTransfertWallet(){
 }
 
 // ============================================================
+// 🔁 TRANSFERT D'ARGENT INTER-BOUTIQUE (avec séquestre / point mort)
+// ------------------------------------------------------------
+// Principe : l'argent QUITTE le portefeuille de l'expéditeur dès l'envoi (point mort :
+// il n'est plus dans aucune caisse) et n'arrive dans la caisse (Espèces) du destinataire
+// qu'après validation par mot de passe. Refus / annulation / non-validation à 24 h => retour
+// au portefeuille d'origine. Conservation exacte de l'argent à tout instant.
+// ============================================================
+// Solde d'un portefeuille pour UNE boutique précise (pas forcément la boutique courante)
+function getWalletSoldeB(bid,walletId){
+  var soldeDepart=((DB.walletSoldeDepartB&&DB.walletSoldeDepartB[bid])||{})[walletId]||0;
+  var mv=DB.transactions.filter(function(t){return t.walletId===walletId&&t.boutique===bid;}).reduce(function(a,t){return a+(t.type==='credit'?t.amount:-t.amount);},0);
+  return soldeDepart+mv;
+}
+// Écriture d'une transaction wallet pour UNE boutique précise (permet de créditer / rembourser
+// la bonne boutique même quand on agit depuis l'autre boutique)
+function enregistrerTxWalletB(bid,walletId,type,amount,motif,ref,date,force){
+  if(amount<=0)return{ok:false,message:'Le montant doit être supérieur à zéro.'};
+  var soldeAvant=getWalletSoldeB(bid,walletId);
+  if(type==='debit'&&amount>soldeAvant+1e-9&&!force)return{ok:false,message:'Fonds insuffisants. Le montant dépasse le solde disponible dans ce portefeuille.'};
+  var soldeApres=type==='credit'?soldeAvant+amount:soldeAvant-amount;
+  var now=new Date();
+  var utilisateur=currentSession?(currentSession.role==='vendeur'?currentSession.nom:'Gérant'):'Gérant';
+  DB.transactions.push({id:uid(),boutique:bid,walletId:walletId,type:type,amount:amount,motif:motif,ref:ref||genTxRef(type==='credit'?'CR':'DB'),date:date||tod(),heure:now.toTimeString().substr(0,5),utilisateur:utilisateur,soldeAvant:soldeAvant,soldeApres:soldeApres});
+  return{ok:true,soldeApres:soldeApres};
+}
+function wtNum(){var n=(DB.walletTransferts||[]).length+1;return 'TRW-'+tod().replace(/-/g,'').substr(2)+'-'+String(n).padStart(4,'0');}
+function wtWalletLabel(bid,walletId){
+  if(walletId===CASH_WALLET_ID)return '💵 Espèces';
+  var w=(DB.wallets||[]).find(function(x){return x.id===walletId&&x.boutique===bid;})||(DB.wallets||[]).find(function(x){return x.id===walletId;});
+  return w?((w.emoji||'📱')+' '+w.nom):'Portefeuille';
+}
+// Droit d'envoyer / valider : gérant, ou vendeur ayant la permission « validation wallet-transfert »
+function wtPeut(){
+  if(!currentSession||currentSession.role==='gerant')return true;
+  var v=getVendeurByNumero(currentSession.numero);
+  return !!(getVendeurPermissions(v)['wallet_transfert_valider']);
+}
+// Mot de passe accepté : celui du gérant, ou celui d'un accès ayant la permission wallet-transfert
+function wtPwdOk(pwd){
+  if(!pwd)return false;
+  if(userPwdOk(pwd))return true;
+  return (DB.vendeurs||[]).some(function(v){return getVendeurPermissions(v)['wallet_transfert_valider']&&vendPwdOk(v,pwd);});
+}
+function wtEnvoyesEnAttente(){return (DB.walletTransferts||[]).filter(function(t){return t.statut==='en-attente'&&t.boutique===DB.curB;});}
+function wtARecevoir(){return (DB.walletTransferts||[]).filter(function(t){return t.statut==='en-attente'&&t.destId===DB.curB;});}
+function wtAge(t){var dt=t.datetime?new Date(t.datetime).getTime():NaN;return isNaN(dt)?0:(Date.now()-dt);}
+// Retour automatique à 24 h des transferts non validés (vers le portefeuille d'origine)
+function walletTransfertCheckExpiration(){
+  var now=Date.now(),changed=false;
+  (DB.walletTransferts||[]).forEach(function(t){
+    if(t.statut!=='en-attente')return;
+    if(wtAge(t)>=24*3600*1000){
+      enregistrerTxWalletB(t.boutique,t.sourceWalletId,'credit',t.montant,'🔁 Transfert inter-boutique non validé (24 h) — retour automatique',t.num,tod(),true);
+      t.statut='expire';t.decision={date:tod(),heure:heureMvt(),par:'systeme'};changed=true;
+    }
+  });
+  if(changed)save();
+  return changed;
+}
+function openWalletTransfertInter(){
+  var autres=DB.boutiques.filter(function(b){return b.id!==DB.curB;});
+  if(!autres.length){toast('Ajoutez une deuxième boutique pour transférer entre boutiques','❌');return;}
+  if(!wtPeut()){toast('🔒 Réservé au gérant ou à un accès « validation wallet-transfert »','❌');return;}
+  document.getElementById('wti-dest').innerHTML=autres.map(function(b){return '<option value="'+b.id+'">'+(b.emoji||'🏪')+' '+_de(b.name||'Boutique')+'</option>';}).join('');
+  document.getElementById('wti-source').innerHTML='<option value="'+CASH_WALLET_ID+'">💵 Espèces</option>'+walletsS().map(function(w){return '<option value="'+w.id+'">'+(w.emoji||'📱')+' '+_de(w.nom)+'</option>';}).join('');
+  document.getElementById('wti-montant').value='';document.getElementById('wti-motif').value='';document.getElementById('wti-pwd').value='';
+  document.getElementById('wti-error').style.display='none';
+  wtiMajSolde();openM('m-wt-inter');
+}
+function wtiMajSolde(){
+  var id=document.getElementById('wti-source').value;
+  document.getElementById('wti-source-solde').textContent='Solde disponible : '+fmt(getWalletSoldeB(DB.curB,id))+' '+shop().devise;
+}
+function walletTransfertEnvoyer(){
+  var err=document.getElementById('wti-error');
+  function fail(m){err.textContent=m;err.style.display='block';}
+  err.style.display='none';
+  if(!wtPeut()){fail('Vous n\'avez pas le droit « validation wallet-transfert ».');return;}
+  var destId=document.getElementById('wti-dest').value||'';
+  var source=document.getElementById('wti-source').value||'';
+  var montant=parseFloat(document.getElementById('wti-montant').value)||0;
+  var motif=(document.getElementById('wti-motif').value||'').trim();
+  var pwd=document.getElementById('wti-pwd').value||'';
+  if(!destId){fail('Choisissez la boutique destinataire.');return;}
+  if(destId===DB.curB){fail('La boutique destinataire doit être différente.');return;}
+  if(montant<=0){fail('Le montant doit être supérieur à zéro.');return;}
+  var solde=getWalletSoldeB(DB.curB,source);
+  if(montant>solde+1e-9){fail('Fonds insuffisants dans ce portefeuille (solde : '+fmt(solde)+' '+shop().devise+').');return;}
+  if(!wtPwdOk(pwd)){fail('Mot de passe incorrect.');return;}
+  var num=wtNum(),date=tod(),destNom=trNomB(destId);
+  var r=enregistrerTxWalletB(DB.curB,source,'debit',montant,'🔁 Transfert inter-boutique → '+destNom+' (en attente)',num,date);
+  if(!r.ok){fail(r.message);return;}
+  DB.walletTransferts.push({id:uid(),num:num,boutique:DB.curB,destId:destId,sourceWalletId:source,sourceWalletLabel:wtWalletLabel(DB.curB,source),montant:montant,motif:motif,date:date,heure:heureMvt(),datetime:new Date().toISOString(),statut:'en-attente',envoiPar:(currentSession&&currentSession.role==='vendeur'?currentSession.nom:'Gérant')});
+  save();closeM('m-wt-inter');try{renderWalletPage();}catch(e){}
+  toast('🔁 Transfert envoyé : '+fmt(montant)+' '+shop().devise+' → '+destNom+' — en attente de validation');
+}
+function walletTransfertValider(id){
+  var t=(DB.walletTransferts||[]).find(function(x){return x.id===id;});
+  if(!t||t.statut!=='en-attente'){toast('Transfert introuvable ou déjà traité','❌');return;}
+  if(DB.curB!==t.destId){toast('🔒 C\'est la boutique qui reçoit qui accepte. Passez sur « '+trNomB(t.destId)+' » (bouton 🏪).','❌');return;}
+  if(!wtPeut()){toast('🔒 Réservé au gérant ou à un accès « validation wallet-transfert »','❌');return;}
+  document.getElementById('wtv-id').value=id;
+  document.getElementById('wtv-pwd').value='';document.getElementById('wtv-error').style.display='none';
+  document.getElementById('wtv-info').innerHTML='<div><b>'+fmt(t.montant)+' '+shop().devise+'</b> en provenance de <b>'+_de(trNomB(t.boutique))+'</b></div>'+(t.motif?'<div style="color:var(--mu);margin-top:4px">Motif : '+_de(t.motif)+'</div>':'')+'<div style="color:var(--mu);margin-top:4px">Envoyé le '+fDH(t)+'</div><div style="margin-top:6px">En acceptant, ce montant est crédité dans votre caisse (Espèces).</div>';
+  openM('m-wt-valider');
+}
+function walletTransfertValiderConfirm(){
+  var id=document.getElementById('wtv-id').value,err=document.getElementById('wtv-error');
+  var t=(DB.walletTransferts||[]).find(function(x){return x.id===id;});
+  if(!t||t.statut!=='en-attente'){err.textContent='Transfert déjà traité.';err.style.display='block';return;}
+  if(DB.curB!==t.destId){err.textContent='Ce n\'est pas la bonne boutique.';err.style.display='block';return;}
+  var pwd=document.getElementById('wtv-pwd').value||'';
+  if(!wtPwdOk(pwd)){err.textContent='Mot de passe incorrect.';err.style.display='block';return;}
+  enregistrerTxWalletB(t.destId,CASH_WALLET_ID,'credit',t.montant,'🔁 Transfert inter-boutique reçu de '+trNomB(t.boutique),t.num,tod(),true);
+  t.statut='valide';t.decision={date:tod(),heure:heureMvt(),par:'destinataire',nom:(currentSession&&currentSession.role==='vendeur'?currentSession.nom:'Gérant')};
+  save();closeM('m-wt-valider');try{renderWalletPage();}catch(e){}
+  toast('✅ Transfert accepté : '+fmt(t.montant)+' '+shop().devise+' crédités dans votre caisse');
+}
+function walletTransfertRefuser(id){
+  var t=(DB.walletTransferts||[]).find(function(x){return x.id===id;});
+  if(!t||t.statut!=='en-attente'){toast('Transfert introuvable ou déjà traité','❌');return;}
+  if(DB.curB!==t.destId){toast('🔒 Seule la boutique qui reçoit peut refuser.','❌');return;}
+  if(!confirm('Refuser ce transfert de '+fmt(t.montant)+' '+shop().devise+' ? L\'argent retourne à '+trNomB(t.boutique)+'.'))return;
+  enregistrerTxWalletB(t.boutique,t.sourceWalletId,'credit',t.montant,'🔁 Transfert inter-boutique refusé par '+trNomB(t.destId)+' — retour',t.num,tod(),true);
+  t.statut='refuse';t.decision={date:tod(),heure:heureMvt(),par:'destinataire'};
+  save();try{renderWalletPage();}catch(e){}
+  toast('❌ Transfert refusé — l\'argent est retourné à '+trNomB(t.boutique));
+}
+function walletTransfertAnnuler(id){
+  var t=(DB.walletTransferts||[]).find(function(x){return x.id===id;});
+  if(!t||t.statut!=='en-attente'){toast('Transfert introuvable ou déjà traité','❌');return;}
+  if(DB.curB!==t.boutique){toast('🔒 Seule la boutique qui envoie peut annuler.','❌');return;}
+  if(!confirm('Annuler ce transfert de '+fmt(t.montant)+' '+shop().devise+' ? L\'argent revient dans votre '+t.sourceWalletLabel+'.'))return;
+  enregistrerTxWalletB(t.boutique,t.sourceWalletId,'credit',t.montant,'🔁 Transfert inter-boutique annulé — retour',t.num,tod(),true);
+  t.statut='annule';t.decision={date:tod(),heure:heureMvt(),par:'expediteur'};
+  save();try{renderWalletPage();}catch(e){}
+  toast('↩️ Transfert annulé — l\'argent est revenu dans votre '+t.sourceWalletLabel);
+}
+// Section affichée dans la page Wallet : bouton + transferts à recevoir + envoyés en attente (rappel vibrant à 4 h)
+function renderWTInterSection(){
+  walletTransfertCheckExpiration();
+  var autres=DB.boutiques.filter(function(b){return b.id!==DB.curB;});
+  if(!autres.length)return '';
+  var s=shop(),html='';
+  html+='<div style="margin-bottom:12px"><button class="btn bp bfull" style="justify-content:center" onclick="openWalletTransfertInter()">🔁 Transfert d\'argent inter-boutique</button></div>';
+  wtARecevoir().forEach(function(t){
+    html+='<div class="card" style="border:1.5px solid var(--g);background:rgba(16,185,129,.06);margin-bottom:10px">';
+    html+='<div style="font-weight:700;color:var(--g)">📥 Validation de transfert en attente</div>';
+    html+='<div style="margin-top:4px">'+fmt(t.montant)+' '+s.devise+' de <b>'+_de(trNomB(t.boutique))+'</b>'+(t.motif?' • '+_de(t.motif):'')+'</div>';
+    html+='<div style="font-size:12px;color:var(--mu);margin-top:3px">Envoyé le '+fDH(t)+'</div>';
+    html+='<div style="display:flex;gap:6px;margin-top:9px"><button class="btn bg bsm" onclick="walletTransfertValider(\''+t.id+'\')">✅ Accepter</button><button class="btn bsm" style="background:var(--r);color:#fff" onclick="walletTransfertRefuser(\''+t.id+'\')">❌ Refuser</button></div></div>';
+  });
+  wtEnvoyesEnAttente().forEach(function(t){
+    var tardif=wtAge(t)>=4*3600*1000;
+    html+='<div class="card'+(tardif?' wt-alerte':'')+'" style="border:1.5px solid '+(tardif?'var(--r)':'var(--o)')+';background:'+(tardif?'rgba(239,68,68,.06)':'rgba(245,158,11,.06)')+';margin-bottom:10px">';
+    html+='<div style="font-weight:700;color:'+(tardif?'var(--r)':'var(--o)')+'">'+(tardif?'⚠️ Transfert non validé':'📤 Transfert envoyé — en attente')+'</div>';
+    html+='<div style="margin-top:4px">'+fmt(t.montant)+' '+s.devise+' → <b>'+_de(trNomB(t.destId))+'</b>'+(t.motif?' • '+_de(t.motif):'')+'</div>';
+    html+='<div style="font-size:12px;color:var(--mu);margin-top:3px">Envoyé le '+fDH(t)+' • en point mort (hors caisses) jusqu\'à validation'+(tardif?' • retour auto à 24 h':'')+'</div>';
+    html+='<div style="margin-top:9px"><button class="btn bo bsm" onclick="walletTransfertAnnuler(\''+t.id+'\')">↩️ Annuler l\'envoi</button></div></div>';
+  });
+  return html;
+}
+
+// ============================================================
 // SYSTÈME DE TRÉSORERIE UNIFIÉ (Espèces + Mobile Money)
 // ============================================================
 // Le portefeuille Espèces utilise walletId='cash' dans DB.transactions,
@@ -13094,6 +13599,9 @@ function renderWalletPage(){
   html+='<div class="kcard"><div class="klbl">Solde Global</div><div class="kval" style="color:var(--b)">'+fmt(cashTotals.solde+totalMM)+' '+s.devise+'</div></div>';
   html+='</div>';
 
+  // Transferts d'argent inter-boutique (bouton + en attente + rappels)
+  try{html+=renderWTInterSection();}catch(e){}
+
   // Filtres
   const usersUniques=[...new Set(DB.transactions.filter(t=>t.boutique===DB.curB).map(t=>t.utilisateur).filter(Boolean))];
   html+='<div class="card" style="margin-bottom:14px">';
@@ -13264,9 +13772,9 @@ function getInvData(range){
   let {beneficeMin,beneficeReel,gainSupp}=calculerBeneficesVentes(ventes,stocks);
   // Les entrées d'argent (hors stock) comptent dans le bénéfice réel.
   beneficeReel+=totalEntreesRecette;
-  // Ruptures
-  const ruptures=stocks.filter(function(p){return p.qte<=0;}).length;
-  const stockFaible=stocks.filter(function(p){return p.qte>0&&p.qte<=p.seuil;}).length;
+  // Ruptures (services exclus : un service n'a pas de stock matériel, il ne peut pas être « en rupture »)
+  const ruptures=stocks.filter(function(p){return !estService(p)&&p.qte<=0;}).length;
+  const stockFaible=stocks.filter(function(p){return !estService(p)&&p.qte>0&&p.qte<=p.seuil;}).length;
   return{totalCommissions,totalVentes,chiffreAffaires,chiffreAffairesTotal,totalRegul,totalEntreesRecette,totalEncaisse,totalDepenses,totalVersements,totalEntrees,argentCaisse,argentCaisseSaisi,valeurStock,valeurStockRevient,valeurVenteMin,margeStockMin,qteStock,nbArticles:stocks.length,dettes,beneficeMin,beneficeReel,gainSupp,ruptures,stockFaible,stocks,ventes,bons,caisse,devise:s.devise};
 }
 
@@ -13368,19 +13876,27 @@ function filterInvStock(q){renderInvStock(q);}
 
 // Inventaire physique
 function startPhysicalInventory(){
-  const stocks=stocksS();
   const s=shop();
+  // Un inventaire physique ne concerne QUE les marchandises réellement stockables.
+  // Les services (illimités ou à nombre de séances) n'ont pas de stock matériel : on ne les compte pas.
+  const tous=stocksS();
+  const stocks=tous.filter(function(p){return !estService(p);});
+  const nbServices=tous.length-stocks.length;
   var rows='';
   stocks.forEach(function(p,i){
     rows+='<tr id="inv-row-'+i+'">';
     rows+='<td style="font-weight:600">'+p.nom+'</td>';
     rows+='<td style="text-align:center">'+p.qte+'</td>';
-    rows+='<td><input type="number" min="0" placeholder="0" data-theorique="'+p.qte+'" data-pv="'+(p.prix?.prUnit||p.prix?.pa||0)+'" data-nom="'+p.nom+'" oninput="calcInvEcart(this,'+i+')" style="width:80px;border:1.5px solid var(--br);border-radius:6px;padding:5px;background:var(--bg);color:var(--tx)"></td>';
+    rows+='<td><input type="number" min="0" placeholder="0" data-theorique="'+p.qte+'" data-pv="'+(p.prix?.prUnit||p.prix?.pa||0)+'" data-nom="'+_ja(p.nom)+'" oninput="calcInvEcart(this,'+i+')" style="width:80px;border:1.5px solid var(--br);border-radius:6px;padding:5px;background:var(--bg);color:var(--tx)"></td>';
     rows+='<td id="inv-ecart-'+i+'" style="text-align:center;font-weight:700">—</td>';
     rows+='<td id="inv-val-'+i+'" style="text-align:right">—</td>';
     rows+='</tr>';
   });
-  document.getElementById('inv-physique-tbody').innerHTML=rows;
+  var tb=document.getElementById('inv-physique-tbody');
+  if(!stocks.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:16px">Aucune marchandise stockable à compter'+(nbServices?' (seulement des services).':'.')+'</td></tr>';}
+  else tb.innerHTML=rows;
+  var note=document.getElementById('inv-physique-note');
+  if(note)note.innerHTML=nbServices?'<div style="font-size:12px;color:var(--mu);background:var(--bg);border-radius:8px;padding:8px 11px;margin-bottom:11px">🛎 '+nbServices+' service(s) exclu(s) du comptage : un service n\'a pas de stock matériel. Ses ventes et son bénéfice restent comptés dans les autres onglets.</div>':'';
   document.getElementById('inv-physique-summary').innerHTML='';
   openM('m-inv-physique');
 }
@@ -13459,7 +13975,11 @@ function renderInvCaisse(){
   const d=getInvData(range);
   const s=shop();
   const pfSorties=pfSortiesWallet(range.startStr,range.endStr); // paiements fournisseurs sortis de la caisse ou du Mobile Money (pas hors caisse)
-  const soldeReel=d.totalEncaisse-d.totalDepenses-d.totalCommissions-d.totalVersements-pfSorties;
+  // Prêts financiers : l'argent reçu entre réellement en caisse, le remboursement « caisse » en sort.
+  // (Remboursement hors caisse et don ne créent aucun bon et ne passent pas par la caisse : exclus naturellement.)
+  const pretsRecusCaisse=(DB.bons||[]).filter(function(b){return b.boutique===DB.curB&&b.type==='entree'&&/^prêt financier/i.test(b.motif||'')&&b.date>=range.startStr&&b.date<=range.endStr;}).reduce(function(a,b){return a+(Number(b.montant)||0);},0);
+  const pretsRembCaisse=(DB.bons||[]).filter(function(b){return b.boutique===DB.curB&&b.categorie==='remboursement_pret'&&b.date>=range.startStr&&b.date<=range.endStr;}).reduce(function(a,b){return a+(Number(b.montant)||0);},0);
+  const soldeReel=d.totalEncaisse+pretsRecusCaisse-pretsRembCaisse-d.totalDepenses-d.totalCommissions-d.totalVersements-pfSorties;
   const ecartCaisse=d.argentCaisseSaisi?d.argentCaisse-soldeReel:null;
   // Recouvrement = valeur totale des créances clients encore impayées (règle D)
   const totalRecouvrement=totalCreancesClients();
@@ -13590,7 +14110,7 @@ function renderInvHistoriqueCore(){
   inventaires.forEach(function(inv){
     html+='<div class="card" style="margin-bottom:9px">';
     html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
-    html+='<div><div style="font-weight:700">📋 Inventaire du '+fD(inv.date)+' à '+inv.heure+'</div>';
+    html+='<div><div style="font-weight:700">📋 Inventaire du '+fD(inv.date)+(inv.heure?' à '+inv.heure:'')+'</div>';
     html+='<div style="font-size:12px;color:var(--mu)">Par: '+inv.utilisateur+' | '+inv.nbArticles+' articles contrôlés</div></div>';
     html+='<button class="btn bo bsm" onclick="showInvDetail(\''+inv.id+'\')">👁 Détail</button></div>';
     html+='<div class="kgrid">';
@@ -13615,14 +14135,21 @@ function showInvDetail(invId){
   if(!inv)return;
   const s=shop();
   var rows='';
-  inv.articles.forEach(function(a){
+  (inv.articles||[]).forEach(function(a){
     const ecartColor=a.ecart<0?'var(--r)':a.ecart>0?'var(--g)':'var(--mu)';
     rows+='<tr style="background:'+(a.ecart<0?'rgba(239,68,68,.05)':a.ecart>0?'rgba(16,185,129,.05)':'')+'">'+
-      '<td>'+a.nom+'</td><td>'+a.theorique+'</td><td>'+a.physique+'</td>'+
-      '<td style="color:'+ecartColor+';font-weight:700">'+(a.ecart>0?'+':'')+a.ecart+'</td>'+
-      '<td style="color:'+ecartColor+'">'+(a.valEcart>0?'+':'')+fmt(a.valEcart)+' '+s.devise+'</td></tr>';
+      '<td style="font-weight:600">'+_ja(a.nom)+'</td><td style="text-align:center">'+a.theorique+'</td><td style="text-align:center">'+a.physique+'</td>'+
+      '<td style="color:'+ecartColor+';font-weight:700;text-align:center">'+(a.ecart>0?'+':'')+a.ecart+'</td>'+
+      '<td style="color:'+ecartColor+';text-align:right">'+(a.valEcart>0?'+':'')+fmt(a.valEcart)+' '+s.devise+'</td></tr>';
   });
-  toast('Inventaire du '+fD(inv.date)+' — '+inv.nbEcarts+' écart(s)');
+  document.getElementById('inv-detail-titre').textContent='📋 Inventaire du '+fD(inv.date)+' à '+(inv.heure||'');
+  document.getElementById('inv-detail-resume').innerHTML=
+    '<div class="kcard"><div class="klbl">Articles contrôlés</div><div class="kval">'+(inv.nbArticles||(inv.articles||[]).length)+'</div></div>'+
+    '<div class="kcard"><div class="klbl">Écarts</div><div class="kval" style="color:var(--o)">'+inv.nbEcarts+'</div></div>'+
+    '<div class="kcard"><div class="klbl">Manquants</div><div class="kval" style="color:var(--r)">'+fmt(inv.totalPerte)+' '+s.devise+'</div></div>'+
+    '<div class="kcard"><div class="klbl">Excédents</div><div class="kval" style="color:var(--g)">'+fmt(inv.totalExcedent)+' '+s.devise+'</div></div>';
+  document.getElementById('inv-detail-tbody').innerHTML=rows||'<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:14px">Aucun article enregistré</td></tr>';
+  openM('m-inv-detail');
 }
 
 // Onglet 7 : Santé de la boutique
@@ -13631,11 +14158,11 @@ function calcSanteScore(){
   const s=shop();
   let score=100;
   const details=[];
-  // Ruptures (max -20)
-  const ruptures=stocks.filter(function(p){return p.qte<=0;}).length;
+  // Ruptures (max -20) — services exclus : un service n'a pas de stock matériel
+  const ruptures=stocks.filter(function(p){return !estService(p)&&p.qte<=0;}).length;
   if(ruptures>0){const pen=Math.min(20,ruptures*5);score-=pen;details.push({label:'Ruptures de stock',detail:ruptures+' article(s)',impact:-pen,level:'r'});}
-  // Stock faible (max -10)
-  const faibles=stocks.filter(function(p){return p.qte>0&&p.qte<=p.seuil;}).length;
+  // Stock faible (max -10) — services exclus
+  const faibles=stocks.filter(function(p){return !estService(p)&&p.qte>0&&p.qte<=p.seuil;}).length;
   if(faibles>0){const pen=Math.min(10,faibles*2);score-=pen;details.push({label:'Articles en stock faible',detail:faibles+' article(s)',impact:-pen,level:'o'});}
   // Dettes fournisseurs (max -15)
   const dettes=totalDettesFournisseurs();
@@ -13817,7 +14344,7 @@ function renderHistoriqueTransferts(transferts){
     const statColor={valide:'var(--g)',expire:'var(--r)','en-attente':'var(--o)',refuse:'var(--r)',annule:'var(--mu)'}[t.statut]||'var(--mu)';
     const statLabel={valide:'✅ Validé',expire:'⏱ Expiré','en-attente':'⏳ En attente',refuse:'❌ Refusé',annule:'↩️ Annulé'}[t.statut]||t.statut;
     const recu=t.boutique!==DB.curB;
-    rows+='<tr><td>'+fD(t.date)+'</td><td>'+(recu?'<span class="tag tag-in">📥 Reçu</span>':'<span class="tag tag-info">📤 Envoyé</span>')+'</td><td>'+_de(t.produit)+'</td><td>'+t.qte+'</td><td>'+(recu?'De '+_de(trNomB(t.boutique)):_de(t.destination))+'</td><td style="color:'+statColor+';font-weight:600">'+statLabel+'</td></tr>';
+    rows+='<tr><td style="white-space:nowrap">'+fDH(t)+'</td><td>'+(recu?'<span class="tag tag-in">📥 Reçu</span>':'<span class="tag tag-info">📤 Envoyé</span>')+'</td><td>'+_de(t.produit)+'</td><td>'+t.qte+'</td><td>'+(recu?'De '+_de(trNomB(t.boutique)):_de(t.destination))+'</td><td style="color:'+statColor+';font-weight:600">'+statLabel+'</td></tr>';
   });
   return '<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Sens</th><th>Produit</th><th>Qté</th><th>De / Vers</th><th>Statut</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
@@ -16470,7 +16997,7 @@ function goP(id,el){
     enforceCurrentPagePermission(getVendeurPermissions(vendeurObj));
   }
 }
-function renderAll(){renderDash();renderWeek();renderVentes();renderStocks();renderClients();renderBons();renderCharges();renderRecouv();}
+function renderAll(){try{walletTransfertCheckExpiration();}catch(e){}renderDash();renderWeek();renderVentes();renderStocks();renderClients();renderBons();renderCharges();renderRecouv();}
 
 // ============================================================
 // INIT
@@ -16573,6 +17100,7 @@ const MODULES_DISPONIBLES=[
   {key:'recouv',label:'🔔 Recouvrement',navId:'recouv'},
   {key:'parametres',label:'⚙️ Paramètres',navId:'parametres'},
   {key:'confirmer_ventes',label:'✅ Confirmer les ventes en attente'},
+  {key:'wallet_transfert_valider',label:'🔁 Validation wallet-transfert'},
 ];
 // Permissions par défaut pour un vendeur sans configuration explicite (rétrocompatibilité avec
 // l'ancien comportement PAGES_GERANT_ONLY / GESTION_TABS_GERANT_ONLY) : tout accessible sauf
@@ -16580,7 +17108,7 @@ const MODULES_DISPONIBLES=[
 function getDefaultPermissions(){
   const perms={};
   MODULES_DISPONIBLES.forEach(function(m){
-    const restreintParDefaut=['gestion_rapports','parametres','gestion_fournisseurs','gestion_vendeurs','gestion_charges','gestion_budget','confirmer_ventes'];
+    const restreintParDefaut=['gestion_rapports','parametres','gestion_fournisseurs','gestion_vendeurs','gestion_charges','gestion_budget','confirmer_ventes','wallet_transfert_valider'];
     perms[m.key]=!restreintParDefaut.includes(m.key);
   });
   return perms;
@@ -17504,15 +18032,19 @@ function colonneCommBilan(){
   if(g){const b=document.createElement('div');b.className='bi';b.id='bi-comm-rev';b.innerHTML='<label>Commissions</label><div class="biv" style="color:var(--p)">'+fmt(tot)+' '+_de(shop().devise)+'</div>';g.appendChild(b);}
 }
 (function(){
-  const _rd=renderDash;renderDash=function(){_rd.apply(this,arguments);try{casierCommDash();}catch(e){console.error(e);}};
+  // La grande carte « 💼 COMMISSIONS » (renderCommDash) remplace la petite tuile redondante : on retire la tuile si présente.
+  const _rd=renderDash;renderDash=function(){_rd.apply(this,arguments);try{var _tk=document.getElementById('dash-comm-kpi');if(_tk)_tk.remove();}catch(e){}};
   const _od=onDC;onDC=function(){_od.apply(this,arguments);try{casierCommBilan();}catch(e){console.error(e);}};
   const _gpB=goP;goP=function(id){const r=_gpB.apply(this,arguments);if(id==='saisie'){try{onDC();}catch(e){}}return r;};
   ['confirmCommRetrait','confirmCommRestit'].forEach(function(f){const o=window[f];window[f]=function(){const r=o.apply(this,arguments);try{onDC();}catch(e){}return r;};});
   const _rw=renderWeek;renderWeek=function(){_rw.apply(this,arguments);try{casierCommBilan();colonneCommBilan();}catch(e){console.error(e);}};
   const _ac=applyCfgToggles;applyCfgToggles=function(){_ac.apply(this,arguments);try{casierCommBilan();renderDash();renderWeek();}catch(e){}};
-  // Anciens grands blocs « COMMISSIONS » supprimés du tableau de bord et du Bilan
-  renderCommDash=function(){const e=document.getElementById('dash-comm-card');if(e)e.innerHTML='';};
-  renderCommBilan=function(){const e=document.getElementById('bilan-comm-card');if(e)e.innerHTML='';colonneCommBilan();};
+  // Grands blocs « COMMISSIONS » RÉACTIVÉS sur le tableau de bord et le Bilan : ils rendent
+  // le mouvement des commissions bien visible (acquises, payées, solde dû, restitutions).
+  // Les vraies fonctions renderCommDash / renderCommBilan (définies plus haut) restent donc actives,
+  // et la colonne « Comm. reversées » du tableau de la semaine est garantie à chaque rendu.
+  const _rcb_colonne=renderCommBilan;
+  renderCommBilan=function(){try{_rcb_colonne.apply(this,arguments);}catch(e){}try{colonneCommBilan();}catch(e){}};
 })();
 
 // ===== COÛTS DE PRODUCTION DÉTAILLÉS (services et produits fabriqués) =====
@@ -18180,11 +18712,22 @@ function rpNouveauxPrix(p,qte,v){
     _ca.apply(this,arguments);
     const p=rpProduit(),el=rpEl('reappro-prix-apercu');if(!p||!el)return;
     const qte=parseInt(rpEl('reappro-qte').value)||0,v=rpLire(),err=rpErreur(p,v),dv=' '+shop().devise;
-    if(err){el.innerHTML='<span style="color:var(--r);font-weight:600">⚠️ '+err+'</span>';return;}
-    if(!(qte>0)){el.innerHTML='';return;}
+    const svc=estService(p),av=coutAcquisitionUnitaire(p);
+    // Case dédiée « coût moyen pondéré » en bas de la fenêtre (masquée pour les services : pas de stock valorisé)
+    const setCump=function(val,detail){
+      const cb=rpEl('reappro-cump-box'),cbv=rpEl('reappro-cump-val'),cbd=rpEl('reappro-cump-detail');
+      if(cb)cb.style.display=svc?'none':'';
+      if(cbv)cbv.textContent=fmt(val)+dv;
+      if(cbd)cbd.innerHTML=detail;
+    };
+    if(err){el.innerHTML='<span style="color:var(--r);font-weight:600">⚠️ '+err+'</span>';setCump(av,'Corrigez les prix pour calculer le nouveau coût moyen.');return;}
+    if(!(qte>0)){el.innerHTML='';setCump(av,'Coût actuel du stock. Saisissez une quantité pour voir le coût moyen pondéré après réapprovisionnement.');return;}
     const n=rpNouveauxPrix(p,qte,v),cu=coutAcquisitionUnitaire({prix:n.prix});
-    el.innerHTML=(estService(p)?'':'Montant de ce réapprovisionnement : <strong>'+fmt(qte*n.coutLot)+dv+'</strong><br>Coût moyen du stock après : <strong>'+fmt(cu)+dv+'</strong>'+(n.paChange?' (ancien '+fmt(coutAcquisitionUnitaire(p))+')':' (inchangé)')+'<br>')
+    el.innerHTML=(svc?'':'Montant de ce réapprovisionnement : <strong>'+fmt(qte*n.coutLot)+dv+'</strong><br>Coût moyen du stock après : <strong>'+fmt(cu)+dv+'</strong>'+(n.paChange?' (ancien '+fmt(av)+')':' (inchangé)')+'<br>')
       +'Marge / article au prix minimum : <strong style="color:'+(n.prix.margeUnit>=0?'var(--g)':'var(--r)')+'">'+fmt(n.prix.margeUnit)+dv+'</strong>';
+    setCump(cu, n.paChange
+      ? 'Avant : <strong>'+fmt(av)+dv+'</strong> → calcul : ('+p.qte+' × '+fmt(av)+' + '+qte+' × '+fmt(v.pa)+') ÷ '+(p.qte+qte)+' unités'
+      : 'Inchangé — même prix d\'achat ('+fmt(v.pa)+dv+').');
   };
   // Validation : prix contrôlés AVANT, puis enregistrement d'origine (quantité + mouvement), puis prix appliqués une seule fois
   const _cr=confirmReappro;confirmReappro=function(){
@@ -20801,6 +21344,36 @@ async function cmdOuvrir(){
 }
 function cmdFermer(){const ov=document.getElementById('cmd-ov');if(ov)ov.remove();}
 function cmdBoutonHTML(clair){return '<button type="button" class="cmd-btn" onclick="cmdOuvrir()" style="width:100%;background:'+(clair?'#F59E0B':'#F59E0B')+';color:#fff;border:none;border-radius:9px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:middle"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Commander votre accès</button>';}
+// Numéro propre au bouton « Commander via WhatsApp » : son champ dédié (waCommande) s'il est rempli,
+// sinon repli sur le numéro WhatsApp principal des réglages « Commander votre accès ».
+function cmdWaNum(){var c=cmdCfg();return cmdNumero(c.waCommande||c.whatsapp);}
+// Message du bouton direct : le message de commande habituel + la liste des formules d'abonnement
+// (quand aucune n'est déjà choisie), pour que le client indique dans WhatsApp l'abonnement qu'il veut.
+function cmdWaMessage(){
+  // Le bouton WhatsApp direct ne montre pas la ligne technique « Code de l'appareil »
+  var base=cmdMessage().replace(/\nCode de l.appareil[^\n]*/,'');try{
+    var c=cmdCfg(),F=c.formules||[];
+    if(F[cmdChoix])return base; // une formule est déjà précisée dans le message
+    if(F.length){
+      var liste=F.map(function(x){return '• '+x.nom+(x.prix?' — '+x.prix:'');}).join('\n');
+      var ajout='\n\nAbonnements disponibles :\n'+liste+'\nIndiquez-moi celui qui vous intéresse.';
+      return base.indexOf('\nMerci de m\'indiquer')>=0 ? base.replace('\nMerci de m\'indiquer',ajout+'\nMerci de m\'indiquer') : base+ajout;
+    }
+  }catch(e){}
+  return base;
+}
+// Ouvre WhatsApp directement sur ce numéro, avec le message de commande prérempli.
+// Sans aucun numéro configuré : ouvre la fenêtre de commande habituelle.
+function cmdWaDirect(){
+  var wa=cmdWaNum();
+  if(!wa){try{cmdOuvrir();}catch(e){}return;}
+  try{window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(cmdWaMessage()),'_blank','noopener');}catch(e){}
+}
+// Bouton vert « Commander votre accès via WhatsApp » (renvoyé vide si aucun numéro n'est configuré)
+function cmdWaBoutonHTML(){
+  if(!cmdWaNum())return '';
+  return '<a class="cmd-wa-direct cmd-wa-pulse" href="#" onclick="event.preventDefault();cmdWaDirect()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#25D366;color:#fff;border:none;border-radius:9px;padding:12px;font-size:14px;font-weight:700;text-decoration:none;margin-top:12px;cursor:pointer;box-sizing:border-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span style="text-align:center;line-height:1.25">Commander votre accès via WhatsApp</span></a>';
+}
 // --- Écran de connexion du compte : 2 boutons clairs « Créer mon compte » / « Se connecter » ---
 // « Créer mon compte » crée le compte (clé de secours, etc. comme avant) PUIS ouvre « Commander votre accès ».
 function cmdPorteCloud(){
@@ -20814,7 +21387,7 @@ function cmdPorteCloud(){
     bCo.style.cssText='width:100%;background:#fff;color:#2563EB;border:1.5px solid #2563EB;border-radius:9px;padding:11px;font-size:14px;font-weight:700;margin-top:8px;cursor:pointer';
     bCo.parentNode.insertBefore(bCr,bCo);
     bCr.insertAdjacentHTML('afterend','<div style="font-size:11px;color:#6B7280;text-align:center;margin-top:5px">Nouveau client : créez votre compte, puis commandez votre accès.</div>');
-    bCo.insertAdjacentHTML('afterend','<div style="font-size:11px;color:#6B7280;text-align:center;margin-top:5px">Vous avez déjà un compte (par exemple sur un autre téléphone) : connectez-vous.</div><div style="text-align:center;margin-top:7px"><a href="#" id="clg-oubli" onclick="event.preventDefault();mdpOublie()" style="font-size:12.5px;color:#2563EB;font-weight:600">Mot de passe oublié ?</a></div>');
+    bCo.insertAdjacentHTML('afterend','<div style="font-size:11px;color:#6B7280;text-align:center;margin-top:5px">Vous avez déjà un compte (par exemple sur un autre téléphone) : connectez-vous.</div><div style="text-align:center;margin-top:7px"><a href="#" id="clg-oubli" onclick="event.preventDefault();mdpOublie()" style="font-size:12.5px;color:#2563EB;font-weight:600">Mot de passe oublié ?</a></div>'+cmdWaBoutonHTML());
     return;
   }
   // Compte suspendu / vérification : on garde le bouton de commande pour payer et être réactivé
@@ -22434,6 +23007,10 @@ function manCarte(){
   cmdAdminOuvrir=async function(){
     const r=await _oa.apply(this,arguments);
     try{
+      if(!document.getElementById('cmd-a-wabtn')){
+        const w=document.getElementById('cmd-a-wa');const fgw=w&&w.closest('.fg');
+        if(fgw)fgw.insertAdjacentHTML('afterend','<div class="fg"><label>🟢 Numéro du bouton « Commander via WhatsApp » (facultatif)</label><input type="tel" id="cmd-a-wabtn" placeholder="ex : 243812345678" value="'+_de(cmdCfg().waCommande||'')+'"><div style="font-size:11px;color:var(--mu);margin-top:4px">Numéro propre au bouton vert de l\'écran de connexion. Laissé vide : utilise le numéro WhatsApp principal ci-dessus.</div></div>');
+      }
       if(!document.getElementById('cmd-a-manuel')){
         const t=document.getElementById('cmd-a-paylib');const fg=t&&t.closest('.fg');
         if(fg)fg.insertAdjacentHTML('afterend','<div class="fg"><label>📖 Lien du manuel d\'utilisation (facultatif)</label><input type="url" id="cmd-a-manuel" placeholder="'+DCM_MANUEL+'" value="'+_de(cmdCfg().manuel||'')+'"><div style="font-size:11px;color:var(--mu);margin-top:4px">Laissé vide : le bouton ouvre le guide officiel '+DCM_MANUEL+'. Sinon, collez le lien de votre PDF (Google Drive…), comme pour la politique.</div></div>');
@@ -22452,7 +23029,7 @@ function manCarte(){
     return r;
   };
   const _ol=cmdAdminLire;
-  cmdAdminLire=function(){const d=_ol.apply(this,arguments);const i=document.getElementById('cmd-a-manuel');d.manuel=i?cmdLien(i.value):(cmdCfg().manuel||'');const k=document.getElementById('cmd-a-conf');d.confidentialite=k?cmdLien(k.value):(cmdCfg().confidentialite||'');const g=document.getElementById('cmd-a-cgu');d.conditions=g?cmdLien(g.value):(cmdCfg().conditions||'');return d;};
+  cmdAdminLire=function(){const d=_ol.apply(this,arguments);const i=document.getElementById('cmd-a-manuel');d.manuel=i?cmdLien(i.value):(cmdCfg().manuel||'');const k=document.getElementById('cmd-a-conf');d.confidentialite=k?cmdLien(k.value):(cmdCfg().confidentialite||'');const g=document.getElementById('cmd-a-cgu');d.conditions=g?cmdLien(g.value):(cmdCfg().conditions||'');const w=document.getElementById('cmd-a-wabtn');d.waCommande=w?cmdNumero(w.value):(cmdCfg().waCommande||'');return d;};
   const _oe=cmdAdminEnregistrer;
   cmdAdminEnregistrer=async function(){
     const i=document.getElementById('cmd-a-manuel'),err=document.getElementById('cmd-a-err');
@@ -23965,6 +24542,228 @@ async function docOuvrir(url,titre){
 }
 // Retour depuis un lien externe : on revient sur la carte des manuels
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&window.__docRetour){window.__docRetour=false;docRetourCarte();}});
+</script>
+<script>
+/* ============================================================
+   COUCHE D'AFFICHAGE : ICÔNES PROFESSIONNELLES (pico)
+   Remplace les emojis À L'ÉCRAN par des icônes SVG ligne.
+   Le code source, les données, les motifs comptables et les
+   traductions gardent leurs caractères d'origine : AUCUNE
+   logique n'est modifiée (remplacement DOM, texte seulement).
+   ============================================================ */
+(function(){
+  if(window.__picoOn)return;window.__picoOn=true;
+  var S='stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  // Icônes (style Lucide) — inner markup
+  var I={
+    box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    unlock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+    clipboard:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>',
+    refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    shuffle:'<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+    download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    phone:'<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+    call:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    key:'<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L21 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+    ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+    bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    dollar:'<line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+    trenddown:'<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
+    trendup:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    bar:'<line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/>',
+    briefcase:'<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    hourglass:'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+    truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+    gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+    store:'<path d="m2 7 4.4-4.4A2 2 0 0 1 7.8 2h8.3a2 2 0 0 1 1.5.6L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>',
+    building:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+    bank:'<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+    home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
+    scroll:'<path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+    folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    archive:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+    search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+    cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    bell:'<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 6-2.74 7.33"/>',
+    eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    palette:'<circle cx="13.5" cy="6.5" r=".6" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r=".6" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r=".6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r=".6" fill="currentColor" stroke="none"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.5-.2-.9-.4-1.2-.3-.3-.4-.6-.4-1.1a1.6 1.6 0 0 1 1.6-1.6h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/>',
+    ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+    cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.6 12.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 1.9-1.6L23 6H5"/>',
+    bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    message:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>',
+    scale:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+    star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3"/>',
+    image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    hash:'<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+    globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    award:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    crown:'<path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.3L21.18 5.5a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.66a1 1 0 0 0 1.52-.3z"/>',
+    tag:'<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor" stroke="none"/>',
+    mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    flask:'<path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>',
+    ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+    handshake:'<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+    infinity:'<path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/>',
+    book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+    bot:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
+    utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+    door:'<path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56Z"/>',
+    target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    heartbreak:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="m12 13-1-1 2-2-3-2.5 2-1.5"/>',
+    calculator:'<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
+    brain:'<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>',
+    pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    stetho:'<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+    zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    idcard:'<rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M13 9h5M13 13h5M5.5 15a3 3 0 0 1 6 0"/>',
+    laptop:'<path d="M18 5a2 2 0 0 1 2 2v8.5a2 2 0 0 0 .2.9l1.1 2.1a1 1 0 0 1-.9 1.5H3.6a1 1 0 0 1-.9-1.5l1.1-2.1a2 2 0 0 0 .2-.9V7a2 2 0 0 1 2-2z"/><path d="M20 16H4"/>',
+    creditcard:'<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    wifi:'<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
+    scissors:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+    clip:'<path d="m16 6-8.4 8.6a2 2 0 0 0 2.8 2.8l8.4-8.6a4 4 0 0 0-5.6-5.7l-8.4 8.6a6 6 0 1 0 8.5 8.5l6.9-7"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    checkcircle:'<path d="M21.8 10A10 10 0 1 1 17 3.3"/><path d="m9 11 3 3L22 4"/>',
+    xcircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+    minus:'<path d="M5 12h14"/>',
+    undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+    arrowup:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+    arrowdown:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+    wave:'<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+    dice:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 8h.01M16 16h.01M12 12h.01"/>',
+    clients:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    tie:'<path d="M12 2 9 6l3 14 3-14z"/><path d="M9 6h6"/>'
+  };
+  // Pastilles de couleur (statut)
+  function DOT(c){return '<circle cx="12" cy="12" r="7" fill="'+c+'" stroke="none"/>';}
+  // Map emoji -> clé d'icône
+  var M={
+    '📦':'box','🔒':'lock','🔐':'lock','🔓':'unlock','📋':'clipboard','🧾':'receipt','🔄':'refresh',
+    '🔁':'repeat','🔀':'shuffle','📥':'download','⬇':'download','📤':'upload','⬆':'upload','📱':'phone',
+    '📞':'call','🔑':'key','⛔':'ban','🚫':'ban','🗑':'trash','✏':'pencil','📝':'pencil','💡':'bulb',
+    '💵':'dollar','💰':'coins','💲':'dollar','💱':'dollar','💳':'creditcard','📶':'wifi','✂':'scissors','📎':'clip','💸':'trenddown','📉':'trenddown','📊':'bar',
+    '📈':'trendup','💼':'briefcase','⏳':'hourglass','⌛':'hourglass','⏱':'clock','⏰':'clock','🕐':'clock',
+    '🕒':'clock','🕘':'clock','🕐':'clock','📅':'calendar','📆':'calendar','🗓':'calendar','🚚':'truck',
+    '🎁':'gift','🏪':'store','🏬':'store','🏢':'building','🏭':'building','🏦':'bank','🏠':'home','💤':'moon',
+    '🌙':'moon','📄':'file','📃':'file','📜':'scroll','📁':'folder','📂':'folder','🗂':'archive','🗄':'archive',
+    '🔍':'search','💾':'save','☁':'cloud','👤':'user','🧑':'user','👨':'user','🚶':'user','👥':'users',
+    '🔔':'bell','🛎':'bell','👁':'eye','🎨':'palette','📏':'ruler','📐':'ruler','🛒':'cart','🛍':'bag',
+    '💬':'message','🖨':'printer','⚖':'scale','⏸':'pause','⭐':'star','⚙':'gear','🔧':'wrench','🛠':'wrench',
+    '📷':'camera','🖼':'image','🔢':'hash','🌍':'globe','🏆':'award','🥇':'award','🥈':'award','🥉':'award',
+    '👑':'crown','🏷':'tag','✉':'mail','📧':'mail','📨':'mail','❓':'help','🧪':'flask','🎟':'ticket',
+    '🤝':'handshake','♾':'infinity','📚':'book','📖':'book','📘':'book','📒':'book','📗':'book','🤖':'bot',
+    '🔗':'link','⚠':'alert','🚨':'alert','🍽':'utensils','🚪':'door','🎯':'target','💜':'heart','❤':'heart',
+    '💔':'heartbreak','🧮':'calculator','🧠':'brain','📌':'pin','📍':'pin','🩺':'stetho','⚡':'zap',
+    '🪪':'idcard','💻':'laptop','✅':'checkcircle','❌':'xcircle','✕':'x','➕':'plus','➖':'minus','↩':'undo',
+    '🔝':'arrowup','☀':'sun','👋':'wave','🎲':'dice','👔':'tie','🕐':'clock'
+  };
+  var DOTS={'🔴':'#EF4444','🟢':'#16A34A','🟠':'#F59E0B','🟡':'#EAB308','🔵':'#2563EB','🟣':'#8B5CF6','⬛':'#1F2937','🔶':'#F59E0B','🔷':'#2563EB','🟤':'#92400E'};
+  // Construit la liste des clés (emoji) pour le regex
+  var keys=Object.keys(M).concat(Object.keys(DOTS));
+  // tri par longueur décroissante (sécurité)
+  keys.sort(function(a,b){return b.length-a.length;});
+  function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+  var reSrc='(?:'+keys.map(esc).join('|')+')\\uFE0F?';
+  var RE=new RegExp(reSrc,'g'), RET=new RegExp(reSrc);
+  function svgFor(ch){
+    if(DOTS[ch])return '<svg class="pico-s" viewBox="0 0 24 24" aria-hidden="true">'+DOT(DOTS[ch])+'</svg>';
+    var k=M[ch];if(!k||!I[k])return null;
+    return '<svg class="pico-s" viewBox="0 0 24 24" '+S+' aria-hidden="true">'+I[k]+'</svg>';
+  }
+  function picoNode(node){
+    var txt=node.nodeValue;if(!txt)return;RET.lastIndex=0;if(!RET.test(txt))return;
+    RE.lastIndex=0;var frag=document.createDocumentFragment(),last=0,m,did=false;
+    while((m=RE.exec(txt))){
+      var ch=m[0].replace(/️/g,'');var svg=svgFor(ch);
+      if(!svg)continue;
+      if(m.index>last)frag.appendChild(document.createTextNode(txt.slice(last,m.index)));
+      var span=document.createElement('span');span.className='pico-i';span.innerHTML=svg;
+      frag.appendChild(span);last=m.index+m[0].length;did=true;
+    }
+    if(!did)return;
+    if(last<txt.length)frag.appendChild(document.createTextNode(txt.slice(last)));
+    try{node.parentNode.replaceChild(frag,node);}catch(e){}
+  }
+  var SKIP={SCRIPT:1,STYLE:1,SVG:1,svg:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,NOSCRIPT:1,CODE:1,PRE:1};
+  function picoWalk(root){
+    if(!root||!root.nodeType)return;
+    try{
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+        if(!n.nodeValue){RET.lastIndex=0;return NodeFilter.FILTER_REJECT;}
+        RET.lastIndex=0;if(!RET.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
+        var p=n.parentNode;
+        while(p&&p.nodeType===1){
+          if(SKIP[p.tagName]||p.isContentEditable||(p.classList&&p.classList.contains('pico-i'))||p.getAttribute&&p.getAttribute('data-noico')!=null)return NodeFilter.FILTER_REJECT;
+          p=p.parentNode;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }});
+      var arr=[],x;while((x=w.nextNode()))arr.push(x);
+      for(var i=0;i<arr.length;i++)picoNode(arr[i]);
+    }catch(e){}
+  }
+  var pending=[],timer=null,obs=null,busy=false;
+  function flush(){
+    timer=null;if(busy)return;busy=true;
+    try{if(obs)obs.disconnect();
+      var b=pending;pending=[];
+      if(b.length>150){picoWalk(document.body);}
+      else for(var i=0;i<b.length;i++){var n=b[i];if(!n)continue;if(n.nodeType===3)picoNode(n);else if(n.nodeType===1)picoWalk(n);}
+    }catch(e){}
+    finally{try{if(obs)obs.observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}busy=false;}
+  }
+  function sched(){if(timer)return;timer=setTimeout(flush,70);}
+  function start(){
+    try{
+      picoWalk(document.body);
+      obs=new MutationObserver(function(muts){
+        for(var i=0;i<muts.length;i++){
+          var mu=muts[i];
+          if(mu.type==='characterData'){pending.push(mu.target);}
+          else{var a=mu.addedNodes;for(var j=0;j<a.length;j++)pending.push(a[j]);}
+        }
+        if(pending.length)sched();
+      });
+      obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+    }catch(e){}
+  }
+  // Styles d'alignement des icônes
+  try{
+    var st=document.createElement('style');
+    st.textContent='.pico-i{display:inline-flex;align-items:center;justify-content:center;vertical-align:-0.16em;line-height:0}.pico-s{width:1.05em;height:1.05em;flex:0 0 auto}';
+    document.head.appendChild(st);
+  }catch(e){}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  // Repasses de sécurité au tout début (rendus initiaux)
+  setTimeout(function(){try{picoWalk(document.body);}catch(e){}},400);
+  setTimeout(function(){try{picoWalk(document.body);}catch(e){}},1500);
+  window.__picoWalk=picoWalk;
+})();
 </script>
 </body>
 </html>
